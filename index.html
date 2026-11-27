@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="英语背诵">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f7fb">
+<!-- PWA：从网址装到主屏后用，file:// 直接打开时这两个链接 404 但无副作用 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>高中英语背诵</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#f4f7fb; --card:#fff; --text:#111a2b; --dim:#6b7a90; --line:#e4eaf3;
+  --blue:#2f6fed; --blue-d:#1f57cc; --green:#12b981; --green-d:#0d9668;
+  --red:#ef4a3f; --red-d:#c9362c; --gold:#f5a524;
+  --shadow:0 6px 24px rgba(24,50,90,.09);
+  --shadow-l:0 2px 10px rgba(24,50,90,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1420;--card:#19212f;--text:#eef3fb;--dim:#8ea0b9;--line:#28323f;
+    --shadow:0 6px 26px rgba(0,0,0,.45);--shadow-l:0 2px 10px rgba(0,0,0,.3)}
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  touch-action:manipulation;overscroll-behavior-y:none;
+}
+button,input,textarea,select{font-family:inherit;-webkit-appearance:none;border-radius:0}
+textarea{-webkit-user-select:text;user-select:text}
+*{-webkit-touch-callout:none}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(620px 420px at 12% -6%, rgba(47,111,237,.11), transparent 70%),
+    radial-gradient(520px 400px at 92% 4%, rgba(18,185,129,.09), transparent 70%);
+}
+@media (prefers-color-scheme:dark){body::before{opacity:.55}}
+.app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+
+/* ---------- 首页 ---------- */
+.hd{padding:calc(24px + env(safe-area-inset-top)) 4px 4px}
+.hd h1{margin:0;font-size:24px;letter-spacing:.2px;font-weight:700}
+.hd .sub{margin:6px 0 0;font-size:13px;color:var(--dim);line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 14px}
+.iosTip{display:flex;align-items:flex-start;gap:10px;background:rgba(59,124,246,.08);border:1px solid rgba(59,124,246,.22);border-radius:14px;padding:11px 13px;margin:12px 0 0;font-size:12px;line-height:1.65;color:var(--dim)}
+.iosTip b{color:var(--blue)}
+.iosTip button{flex:0 0 auto;border:none;background:transparent;color:var(--dim);font-size:15px;line-height:1;cursor:pointer;padding:2px 2px 0}
+.stat{background:var(--card);border-radius:15px;padding:10px 5px;text-align:center;box-shadow:var(--shadow-l);overflow:hidden}
+.stat b{display:block;font-size:19px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;white-space:nowrap}
+.stat.b b{color:var(--blue)}
+.stat.g b{color:var(--green)}
+.stat.r b{color:var(--red)}
+.stat.o b{color:var(--gold)}
+
+.title-bar{text-align:center;font-size:12px;color:var(--dim);margin:-2px 0 12px;line-height:1.5}
+.title-bar b{color:var(--gold);font-weight:700}
+.tabs{display:flex;gap:8px;margin:0 0 14px;background:var(--card);padding:5px;border-radius:15px;box-shadow:var(--shadow-l)}.tab{flex:1;border:none;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--dim);padding:10px 4px;border-radius:11px;cursor:pointer;transition:background-color .18s ease, color .18s ease}
+.tab.on{background:linear-gradient(135deg,#4b86ff,#2f6fed);color:#fff;box-shadow:0 4px 12px rgba(47,111,237,.28)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gcard{
+  position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 13px 11px;
+  font:inherit;color:inherit;cursor:pointer;box-shadow:var(--shadow-l);
+  transition:transform .16s ease;overflow:hidden;
+}
+.gcard:active{transform:scale(.975)}
+.gi{font-size:15px;line-height:1;height:17px;display:flex;align-items:center;font-weight:700;color:var(--blue)}
+.gn{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp{display:block;height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:2px}
+.gp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4f8bff,#12b981);transition:width .4s ease}
+.gc{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.gcard.full .gc{color:var(--green);font-weight:600}
+
+/* 玩法卡 */
+.games{display:flex;flex-direction:column;gap:10px}
+.gm{
+  display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 15px;
+  font:inherit;color:inherit;cursor:pointer;box-shadow:var(--shadow-l);transition:transform .16s ease;
+}
+.gm:active{transform:scale(.985)}
+.gm-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;font-size:21px}
+.gm-t{flex:1;min-width:0}
+.gm-t b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.gm-t span{display:block;font-size:11.5px;color:var(--dim);line-height:1.45}
+.gm-best{font-size:11px;color:var(--gold);font-weight:700;white-space:nowrap}
+
+.tools{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.tool{
+  font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:13px 16px;text-align:left;cursor:pointer;box-shadow:var(--shadow-l);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.tool:active{transform:scale(.99)}
+.tool em{font-style:normal;color:var(--blue);font-size:12.5px;font-weight:600;white-space:nowrap}
+.tool.danger em{color:var(--red)}
+.foot{text-align:center;font-size:11.5px;color:var(--dim);margin:20px 0 0;line-height:1.7}
+
+/* ---------- 学习页 ---------- */
+.study{
+  position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  padding-top:env(safe-area-inset-top);padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+.study.open{transform:translateX(0)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+.icon-btn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:2px;
+}
+.icon-btn:active{transform:scale(.94)}
+.prog{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4f8bff,#12b981);transition:width .3s ease}
+.counter{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.gname{font-size:12.5px;color:var(--dim);text-align:center;margin:2px 0 0;letter-spacing:.3px}
+
+.card-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 18px}
+.card{width:100%;max-width:440px;height:min(50vh,340px);perspective:1500px;cursor:pointer;transition:opacity .13s ease}
+.card.fade{opacity:0}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.4,.05,.2,1)}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--card);border-radius:26px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 24px;
+  border:1px solid var(--line);
+}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--card),rgba(47,111,237,.055))}
+.word{font-weight:700;letter-spacing:-.4px;text-align:center;word-break:break-word;line-height:1.2;max-width:100%}
+.pos{margin-top:12px;font-size:13px;color:var(--blue);font-weight:600;letter-spacing:.6px;opacity:.85}
+.spk{
+  margin-top:16px;width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+  background:rgba(47,111,237,.1);color:var(--blue);font-size:21px;display:grid;place-items:center;
+}
+.spk:active{transform:scale(.9)}
+.spk.hide{display:none}
+.mean{font-size:clamp(21px,6vw,30px);font-weight:600;text-align:center;line-height:1.55;word-break:break-word}
+.mean .w2{display:block;font-size:15px;color:var(--dim);font-weight:500;margin-top:14px;letter-spacing:0}
+.tap-tip{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--dim);opacity:.75}
+.acts{padding:4px 18px calc(6px);display:flex;gap:10px}
+.btn{
+  flex:1;font:inherit;font-size:16px;font-weight:600;border:none;border-radius:16px;padding:16px 12px;
+  cursor:pointer;transition:transform .13s ease, filter .13s ease;color:#fff;letter-spacing:.5px;
+}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+.btn.primary{background:linear-gradient(135deg,#4b86ff,#2f6fed);box-shadow:0 6px 18px rgba(47,111,237,.3)}
+.btn.no{background:linear-gradient(135deg,#ff6f63,#ef4a3f);box-shadow:0 6px 18px rgba(239,74,63,.26)}
+.btn.yes{background:linear-gradient(135deg,#22c98d,#0fb47c);box-shadow:0 6px 18px rgba(18,185,129,.26)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.btn.wide{width:100%;flex:none;margin-top:9px}
+.hide{display:none !important}
+
+/* ---------- 游戏页 ---------- */
+.game{
+  position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  padding-top:env(safe-area-inset-top);padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
+.game.open{transform:translateX(0)}
+.gtop{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+.gtitle{flex:1;font-size:14px;font-weight:600;text-align:center}
+.gstat{font-size:13px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+.gbody{flex:1;display:flex;flex-direction:column;padding:8px 18px 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gbody.center{justify-content:center}
+.qhead{text-align:center;font-size:12.5px;color:var(--dim);margin:6px 0 4px}
+.qword{font-size:clamp(28px,8.4vw,46px);font-weight:700;text-align:center;word-break:break-word;line-height:1.2;margin:0 0 6px}
+.qpos{text-align:center;font-size:12.5px;color:var(--blue);font-weight:600;margin-bottom:16px;letter-spacing:.5px}
+.opts{display:flex;flex-direction:column;gap:9px;padding-bottom:12px}
+.opt{
+  font:inherit;font-size:15px;text-align:left;padding:15px 16px;border-radius:14px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;
+  transition:transform .12s ease;line-height:1.45;
+}
+.opt:active{transform:scale(.985)}
+.opt.right{background:rgba(18,185,129,.13);border-color:var(--green);color:var(--green-d);font-weight:600}
+.opt.wrong{background:rgba(239,74,63,.12);border-color:var(--red);color:var(--red-d)}
+.opt.dim{opacity:.45}
+.combo{position:absolute;right:20px;top:64px;font-size:13px;font-weight:800;color:var(--gold);opacity:0;transition:.3s}
+.combo.show{opacity:1;transform:translateY(-6px)}
+
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 22px;min-height:48px}
+.slot{width:33px;height:46px;border-bottom:3px solid var(--line);display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--text)}
+.slot.filled{border-color:var(--blue)}
+.slots.ok .slot{border-color:var(--green);color:var(--green-d)}
+.slots.bad .slot{border-color:var(--red);color:var(--red-d)}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:16px}
+.lt{
+  width:46px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);
+  font:inherit;font-size:20px;font-weight:700;color:var(--text);display:grid;place-items:center;cursor:pointer;
+}
+.lt:active{transform:scale(.93)}
+.lt.used{opacity:.22;pointer-events:none}
+.gfoot{display:flex;gap:10px;padding:0 18px 4px}
+.gfoot .btn{font-size:15px;padding:14px 12px}
+
+.match{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-bottom:14px}
+.mt{
+  padding:13px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);
+  font:inherit;font-size:13px;text-align:center;cursor:pointer;min-height:58px;
+  display:grid;place-items:center;line-height:1.35;color:var(--text);word-break:break-word;
+  transition:transform .12s ease;
+}
+.mt.en{font-weight:600;font-size:14px;letter-spacing:-.2px}
+.mt.sel{border-color:var(--blue);background:rgba(47,111,237,.1);color:var(--blue-d)}
+.mt.done{opacity:.12;pointer-events:none}
+.mt.bad{border-color:var(--red);background:rgba(239,74,63,.1);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bigspk{
+  width:110px;height:110px;border-radius:50%;border:none;margin:10px auto 26px;
+  background:linear-gradient(135deg,#4b86ff,#2f6fed);color:#fff;font-size:44px;
+  display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px rgba(47,111,237,.35);
+}
+.bigspk:active{transform:scale(.94)}
+.timer{height:5px;border-radius:9px;background:var(--line);margin:8px 18px 0;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#f5a524,#ef4a3f);transition:width .1s linear}
+
+/* ---------- 弹层 ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(15,25,45,.45);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:22px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:420px;max-height:86vh;overflow:auto;background:var(--card);border-radius:22px;
+  padding:24px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 20px 60px rgba(0,0,0,.3);
+  animation:pop .22s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.modal h2{margin:0 0 6px;font-size:19px;text-align:center}
+.res-emoji{font-size:44px;text-align:center;line-height:1;margin:6px 0 10px}
+.res-nums{display:flex;gap:12px;justify-content:center;margin:16px 0 18px}
+.res-nums div{flex:1;background:rgba(47,111,237,.06);border-radius:14px;padding:12px;text-align:center}
+.res-nums b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.res-nums span{font-size:11.5px;color:var(--dim)}
+.hint{font-size:12.5px;color:var(--dim);text-align:center;line-height:1.7;margin:0 0 14px}
+.hint code{background:rgba(47,111,237,.09);color:var(--blue);padding:1px 5px;border-radius:5px;font-size:12px}
+textarea{
+  width:100%;height:180px;resize:vertical;font:inherit;font-size:14px;line-height:1.7;
+  padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);
+}
+textarea:focus{outline:2px solid rgba(47,111,237,.3);outline-offset:1px}
+.row{display:flex;gap:10px;margin-top:12px}
+.imp-info{text-align:center;font-size:12.5px;margin-top:10px;min-height:18px}
+.imp-info.ok{color:var(--green)}
+.imp-info.err{color:var(--red)}
+</style>
+</head>
+<body>
+
+<main class="app" id="app">
+  <header class="hd">
+    <h1>高中英语背诵</h1>
+    <p class="sub">3850+ 个高考必备词 · 翻面自评 · 四种趣味玩法</p>
+  </header>
+
+  <div class="iosTip hide" id="iosTip">
+    <span>📱 想用得更像 App：点底部 <b>分享</b> → <b>添加到主屏幕</b>，以后从桌面图标直接进，全屏无地址栏。</span>
+    <button id="iosTipClose">✕</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="title-bar" id="titleBar"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="q">3500 词</button>
+    <button class="tab" data-tab="t">主题精选</button>
+    <button class="tab" data-tab="g">趣味玩法</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="games hide" id="games"></div>
+
+  <div class="tools" id="tools">
+    <button class="tool" id="btnReview"><span>🔁 混合复习（不会的 + 没背过的）</span><em id="reviewNum"></em></button>
+    <button class="tool" id="btnWrong"><span>❌ 错词本（只看标了不认识的）</span><em id="wrongNum"></em></button>
+    <button class="tool" id="btnImport"><span>📥 导入自己的词表</span><em>按课本单元也行</em></button>
+    <button class="tool" id="btnSaveFile"><span>💾 导出背诵进度</span><em>换手机 / 防丢</em></button>
+    <button class="tool" id="btnLoadFile"><span>📂 导入背诵进度</span><em>选 .json 文件</em></button>
+    <button class="tool danger" id="btnReset"><span>🗑 清空背诵进度</span><em>不可恢复</em></button>
+  </div>
+
+  <p class="foot" id="foot">进度只存在这台手机的浏览器里，换设备不互通<br>发音用的是手机自带语音，第一次点 🔊 没有声音时再点一次</p>
+</main>
+
+<section class="study" id="viewStudy">
+  <div class="top">
+    <button class="icon-btn" id="btnBack">‹</button>
+    <div class="prog"><i id="progBar" style="width:0%"></i></div>
+    <div class="counter"><span id="curNum">1</span>/<span id="totNum">20</span></div>
+  </div>
+  <p class="gname" id="gname"></p>
+
+  <div class="card-wrap">
+    <div class="card" id="card">
+      <div class="inner">
+        <div class="face front">
+          <div class="word" id="wordEl"></div>
+          <div class="pos" id="posEl"></div>
+          <button class="spk" id="btnSpeak" title="发音">🔊</button>
+          <div class="tap-tip">点一下卡片看答案</div>
+        </div>
+        <div class="face back">
+          <div class="mean" id="meanEl"></div>
+          <button class="spk" id="btnSpeak2" title="发音">🔊</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acts">
+    <button class="btn primary" id="btnReveal">显示答案</button>
+    <button class="btn no hide" id="btnNo">不认识</button>
+    <button class="btn yes hide" id="btnYes">认识</button>
+  </div>
+</section>
+
+<section class="game" id="viewGame">
+  <div class="gtop">
+    <button class="icon-btn" id="gBack">‹</button>
+    <div class="gtitle" id="gTitle">玩法</div>
+    <div class="gstat" id="gStat"></div>
+  </div>
+  <div class="timer hide" id="gTimer"><i id="gTimerBar" style="width:100%"></i></div>
+  <div class="gbody" id="gBody"></div>
+  <div class="gfoot" id="gFoot"></div>
+  <div class="combo" id="gCombo"></div>
+</section>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============ 数据 ============ */
+var VOCAB_RAW = "a|art.|一（个、件……）\na can opener||开罐器\na garbage can||（美）垃圾桶\na.m.|n.|午前，上午【小写】\nabandon|v.|抛弃，舍弃，放弃\nability|n.|能力；才能\nable|a.|能够；有能力的\nabnormal|a.|反常的，变态的\naboard|prep.|上（船，飞机，火车，汽车等）\nabolish|v.|废除，废止\nabortion|v.|人工流产，堕胎\nabout|ad.|大约；到处；四处 prep. 关于；在各处；四处\nabove|prep.|在……上面 a. 上面的 ad. 在……之上\nabroad|ad.|到（在）国外\nabrupt|a.|突然的，意外的，粗鲁\nabsence|n.|不在，缺席\nabsent|a.|缺席， 不在\nabsolute|a.|完全，全部，绝对的\nabsorb|v.|吸收，使全神贯注\nabstract|a.|/ n. 抽象的（作品）\nabsurd|a.|荒谬的，怪诞不经的\nabundant|a.|大量,丰盛的,充裕的\nabuse|v.|（酗酒）滥用,虐待,恶语\nacademic|a.|/ n. 学术的，教学的\nacademy|n.|专科学院,（美）私立学校\naccelerate|v.|（使）加速，加快\naccent|n.|口音，音调\naccept|vt.|接受\naccess|n.|/ v. 通道，入径，存取（计算机文件）\naccessible|a.|可到达的，可接受的，易相处的）\naccident|n.|事故，意外的事\naccommodation|n.|住宿，膳宿\naccompany|v.|陪同，陪伴，与…同时发生\naccomplish|v.|完成\naccording to|ad.|按照，根据\naccount|n.|账目;描述\naccountant|n.|会计，会计师\naccumulate|v.|积累，积聚\naccuracy|n.|准确，精确\naccuse|v.|正确无误的,精确的\naccustomed|a.|习惯于,惯常的\nache|vi.|& n. 痛，疼痛\nachieve|vt.|达到，取得\nachievement|n.|成就,成绩,功绩\nacid|a.|酸的\nacknowledge|v.|承认\nacquaintance|n.|熟人，（与某人）认识\nacquire|v.|获得，得到\nacquisition|n.|获得，得到\nacre|n.|英亩\nacross|prep.|横过，穿过\nact|n.|法令，条例 v. （戏）表演，扮演（角色），演出（戏）；行动，做事\naction|n.|行动\nactive|a.|积极的，主动的\nactivity|n.|活动\nactor|n.|男演员\nactress|n.|女演员\nactual|a.|实际的； 现实的\nacute|a.|十分严重的,（病）急性的\nAD|n.|公元\nad.||(用于否定句或短语后)也\nadapt|v.|使适应，适合，改编\nadaptation|n.|适应，改编本\nadd|vt.|添加，增加\naddicted|a.|上瘾，成瘾，入迷\naddition|n.|增加;（算数用语）加\naddress|n.|地址\nadequate|a.|合适的，合乎需要的\nadjust|v.|调整,调节,适应,习惯\nadjustment|n.|调整，适应\nadministration|n.|管理,行政部门\nadmirable|a.|值得赞赏的,可钦佩的\nadmire|v.|钦佩；羡慕\nadmission|n.|准入, 接纳\nadmit|vt.|承认，准许（入场，入学，入会）\nadolescence|n.|青春，青春期\nadolescent|n.|青少年\nadopt|v.|收养，领养\nadore|v.|（不用于进行时）热爱，爱慕某人\nadult|n.|成年人\nadvance|v.|推进，促进；前进\nadvantage|n.|优点； 好处\nadventure|n.|冒险； 奇遇\nadvertise|vt.|为……做广告\nadvertisement|n.|广告\nadvice|n.|忠告，劝告，建议\nadvise|vt.|忠告，劝告，建议\nadvocate|v.|拥护，支持，提倡\naeroplane|n.|(英)飞机\naffair|n.|事，事情\naffect|vt.|影响\naffection|n.|喜爱，钟爱\nafford|vt.|负担得起（……的费用）；抽得出（时间）；提供\nafraid|a.|害怕的；担心\nAfrica||* n. 非洲\nAfrican|a.|非洲的，非洲人的 n. 非洲人\nafter||r ad. 在后；后来prep. 在…之后；在 后面 conj. 在…以后\nafternoon|n.|下午，午后\nafterward|ad.|后来\nagain|ad.|再一次；再，又\nagainst|prep.|对着，反对\nage|n.|年龄；时代\nagency|n.|代理机构\nagenda|n.|（会议）议程表，议事日程\nagent|n.|代理人，经济人\naggression|n.|侵略\naggressive|a.|侵略的；咄咄逼人\nago|ad.|以前\nagree|v.|同意；应允\nagreement|n.|同意，一致；协定，协议\nagricultural|a.|农业的\nagriculture|n.|农业，农学\nahead|ad.|在前，向前\naid|n.|援助；救护；辅助器具\nAIDS|n.|艾滋病\naim|n.|目的；目标 v. 计划，打算；瞄准；针对\nair|n.|空气；大气\naircraft|n.|飞机 (单复数同)\nairline|n.|航空公司；航空系统\nairmail|n.|航空邮件\nairplane|n.|（美）飞机\nairport|n.|航空站，飞机场\nairspace|n.|领空,（某国的）空域\nalarm|n.|警报\nalbum|n.|相册，影集，集邮簿\nalcohol|n.|含酒精饮料，酒\nalcoholic|a.|/ n. 含酒精的，酒鬼\nalgebra|n.|代数\nalike|ad.|很相似地，同样地\nalive|a.|活着的，存在的\nall|ad.|全部地 a. 全（部）;所有的;总;整 pron.全部;全体人员\nallergic|a.|过敏的，厌恶\nalley|n.|小巷，胡同\nallocate|v.|拨给,划归,分配…给\nallow|vt.|允许，准许\nallowance|n.|津贴，补助\nalmost|ad.|几乎，差不多\nalone|a.|单独的，孤独的\nalong|ad.|向前；和…一起；一同 prep. 沿着；顺着\nalongside|ad.|在…旁边,与…同时\naloud|ad.|大声地\nalphabet|n.|字母表，字母\nalready|ad.|已经\nalso|ad.|也\nalternative|a.|可供替代,非传统的\nalthough|conj.|虽然，尽管\naltitude|n.|海拔高度\naltogether|ad.|总共\naluminium|n.|（化）铝\nalways|ad.|总是；一直；永远\nam|v.|be的人称形式之一 \namateur|a.|业余爱好的\namaze|v.|惊奇，惊叹；震惊\namazing|a.|惊奇,惊叹的;震惊的\nambassador ambassadress|n.|大使\nambassadress|n.|大使夫人；女大使\nambiguous|a.|模棱两可的\nambition|n.|目标,野心,雄心,抱负\nambulance|n.|救护车\nAmerica||* n. 美国；美洲\nAmerican|a.|美国的；美国人的n. 美国人\namong|prep.|在…中间；在（三个以上）之间\namount|n.|/ v. 金额，数量，总计\nample|a.|足够的，丰裕的\namuse|vt.|（使人）快乐，逗乐\namusement|n.|娱乐\nan|art.|一（个、件……）用于元音前\nanalysis|n.|分析，分析结果\nanalyze|v.|分析\nancestor|n.|祖宗； 祖先\nanchor|v.|/ n. 锚，抛锚\nancient|a.|古代的，古老的\nand|conj.|和；又；而\nanecdote|n.|逸事，趣闻\nanger|n.|怒，愤怒\nangle|n.|角度\nangry|a.|生气的，愤怒的\nanimal|n.|动物\nankle|n.|踝，踝关节\nanniversary|n.|周年纪念日\nannounce|vt.|宣布，宣告\nannouncement|n.|通告，通知\nannoy|vt.|（使）烦恼\nannual|a.|每年的，年度的，一年一次的\nanother|a.|再一；另一；别的；不同的 pron. 另一个\nanswer|n.|回答,答复;回信;答案 v.回答,答复;回信;（作出）答案\nant|n.|蚂蚁\nAntarctic|a.|南极的\nAntarctica||* n. 南极洲\nantique|n.|古董\nanxiety|n.|担忧，焦虑\nanxious|a.|忧虑的，焦急的\nany|pron.|（无论）哪一个；哪些 任何的；（用于疑问句、否定句）一些；什么\nanybody|pron.|任何人，无论谁\nanyhow|ad.|不管怎样\nanyone|pron.|任何人，无论谁\nanything|pron.|什么事（物）；任何事（物）\nanyway||y ad. 不管怎样\nanywhere|ad.|任何地方\napart||ad, / a. 相隔，相距，除外\napartment|n.|（美）楼中单元房，一套房间；房间\napologize|vi.|道歉，谢罪\napology|n.|道歉；歉意\napparent|a.|显而易见\nappeal|v.|上诉，申诉，吸引力\nappear|vi.|出现\nappearance|n.|出现，露面；容貌\nappendix|n.|附录，阑尾\nappetite|n.|食欲，胃口\napplaud|v.|/ n. 鼓掌,赞许,赞赏\napple|n.|苹果\napplicant|n.|申请人\napplication|n.|申请\napply|v.|申请\nappoint|v.|任命，委任，安排，确定（时间，地点）\nappointment|n.|约会\nappreciate|v.|欣赏； 感激\nappreciation|n.|欣赏,鉴定,评估\napproach|n.|/ v. 靠近，接近，建议，要求\nappropriate|a.|合适的，恰当的\napprove|v.|赞成,同意,批准,通过\napproximately|ad.|近似，大约\nApril|n.|4月\napron|n.|（机场的）停机坪\nArab||* a. 阿拉伯的 n. 阿拉伯人\nArabic|a.|阿拉伯语的 n. 阿拉伯语\narbitrary|a.|随心所欲的，独裁的，专断的\narch|n.|拱，拱门\narchitect|n.|建筑师，设计师\narchitecture|n.|建筑学，建筑设计，风格\nArctic|a.|北极的\nare|v.|(be) 是\narea|n.|面积；地域，地方，区域；范围，领域\nargue|vi.|争辩， 争论\nargument|n.|争论，辩论\narise arose arisen|vi.|起来，升起；出现 【一般现在 过去式 过去分词】\narithmetic|n.|算术\narm|n.|臂,支架 v. 以…装备,武装起来n. （美）武器,武力\narmchair|n.|扶手椅\narmy|n.|军队\naround|ad.|在周围；在附近prep. 在……周围；大约\narrange|v.|安排，布置\narrangement|n.|安排，布置\narrest|v.|逮捕，拘留\narrival|n.|到来，到达\narrive|vi.|到达；达到\narrow|n.|箭；箭头\nart|n.|艺术，美术；技艺\narticle|n.|文章;东西,物品;冠词\nartificial|a.|人工的，人造的\nartist|n.|艺术家\nas|ad.|& conj.像……一样；如同；因为 prep. 作为，当做\nash|n.|灰； 灰末\nashamed|a.|惭愧； 害臊\nAsia||* n. 亚洲\nAsian|a.|亚洲（人）的n. 亚洲人\naside|ad.|在旁边\nask|v.|问；请求，要求；邀请\nasleep|a.|睡着的，熟睡\naspect|n.|方面，外观，外表\nassess|v.|评价,评定（性质,质量）\nassessment|n.|看法，评价\nassist|v.|帮助，协助\nassistance|n.|帮助，援助，支持\nassistant|n.|助手，助理\nassociate|v.|联想，联系\nassociation|n.|协会，社团，联系\nassume|v.|假定，假设\nassumption|n.|假定，假设\nastonish|vt.|使惊讶\nastronaut|n.|宇航员\nastronomer|n.|天文学家\nastronomy|n.|天文学\nat|prep.|在（几点钟）;在（某处）\nathlete|n.|运动员\nathletic|a.|健壮的,体育运动的\nathletics|n.|田径\nAtlantic|a.|大西洋的\natmosphere|n.|大气；气氛\natom|n.|原子，微粒\nattach|v.|把…固定，重视\nattack|vt.|/ n. 攻击，袭击\nattain|v.|（经过努力）获得,得到\nattempt|vt.|试图，尝试\nattend|v.|看护，照料，服侍；出席，参加\nattention|n.|注意，关心\nattentively|ad.|注意地\nattitude|n.|态度，看法\nattract|v.|吸引，引起\nattraction|n.|吸引，爱慕\nattractive|a.|迷人的，有吸引力的\naudience|n.|观众，听众\nAugust|n.|8月\naunt|n.|伯母；舅母；婶；姑；姨\nAustralia||* n. 澳洲；澳大利亚\nAustralian|a.|澳洲的，澳大利亚人的 n. 澳大利亚人\nauthentic|a.|真正的，真品的\nauthor|n.|作者，作家\nauthority|n.|权力,权威,威信,官方\nautomatic|a.|自动的，机械的\nautonomous|a.|自治的，自主的\nautumn|n.|秋天，秋季\navailable|a.|可获得的，有空的\navenue|n.|大道\naverage|a.|平均；普通的 n.平均数\navoid|v.|避免，躲开，逃避\nawake awoke awoken|v.|唤醒, adj. 醒着的 【一般现在 过去式 过去分词】\naward|n.|奖品，奖励\naware|a.|知道，意识到，发觉\naway|ad.|离开；远离\nawesome|a.|令人惊叹,很困难的\nawful|a.|很坏的，极讨厌的\nawkward|a.|令人尴尬,使人难堪的\nBaby|n.|婴儿\nbachelor|n.|未婚男子，单身汉\nback|ad.|回（原处）；向后 a. 后面的 n. 背后，后部；背\nbackache|n.|背痛\nbackground|n.|背景\nbackward|ad.|向后\nbacon|n.|咸猪肉；熏猪肉 \nbacterium||(复bacteria) n. 细菌\nbad worse worst|adj.|坏的；有害的，不利的；严重的【比较级 最高级】\nbadly|ad.|坏，恶劣地\nbadminton|n.|羽毛球\nbag|n.|书包；提包；袋子\nbaggage|n.|行李\nbake|v.|烤； 烘（面包）\nbakery|n.|面包店\nbalance|n.|平衡\nbalcony|n.|阳台；楼座\nball|n.|球 n. 舞会\nballet|n.|芭蕾舞\nballoon|n.|气球\nballpoint = ballpoint pen||圆珠笔\nbamboo|n.|竹\nban|n.|禁令 v. 禁止；取缔\nbanana|n.|香蕉\nband|n.|乐队\nbandage|n.|绷带\nbang|int.|砰\nbank|n.|（河海湖的）岸，堤 n. 银行\nbank account|n.|银行账户\nbar|n.|条（长方）块，棒，横木 n.（酒店的）买酒柜台；酒吧；（卖东西的）柜台\nbarbecue|n.|烤肉野餐\nbarber|n.|（为男人理发）理发师\nbarbershop|n.|理发店\nbare|a.|裸露的，光秃秃的\nbargain|n.|（经讨价还价后）成交的商品；廉价货 v. 讨价还价\nbark|v.|狗叫 n. 狗叫声\nbarrier|n.|屏障，障碍，关卡\nbase|n.|根据地，基地（棒球）垒\nbaseball|n.|棒球\nbasement|n.|地下室\nbasic|a.|基本的\nbasin|n.|水盆，脸盆\nbasis|n.|原因，缘由，要素\nbasket|n.|篮子\nbasketball|n.|篮球\nbat|n.|（棒球、板球的）球棒 n. 蝙蝠\nbath|n.|洗澡；浴室；澡盆\nbathe|vi.|洗澡；游泳\nbathrobe|n.|浴衣\nbathroom|n.|浴室，盥洗室\nbathtub|n.|澡盆\nbattery|n.|电池\nbattle|n.|战斗；战役\nbattleground|n.|战场\nbay|n.|湾； 海湾\nBC|n.|公元前\nbe|v.|是（原形）,其人称和时态形式有(am, is, are, was, were, being, been)；成为\nbeach|n.|海滨，海滩\nbeam|n.|平衡木\nbean|n.|豆，豆科植物\nbeancurd|n.|豆腐\nbear|v.|承受，负担，承担；忍受；容忍 n. 熊\nbeard|n.|（下巴上的）胡须\nbeast|n.|野兽；牲畜\nbeat beat beaten|v.|敲打；跳动；打赢 n. （音乐）节拍 【一般现在 过去式 过去分词】\nbeautiful|a.|美，美丽，美观的\nbeauty|n.|美丽，美人\nbecause|conj.|因为\nbecome|v.|变得；成为\nbed|n.|床\nbedclothes|n.|铺盖（被褥等）\nbeddings|n.|卧具，铺盖\nbedroom|n.|寝室，卧室\nbee|n..|蜜蜂\nbeef|n.|牛肉\nbeehive|n.|蜂箱\nbeer|n.|啤酒\nbefore|prep.|在…以前；在…前面 ad. 以前 conj. 在…之前\nbeg|v.|请求，乞求，乞讨 \nbegin began begun|v.|开始,着手【一般现在 过去式 过去分词】\nbeginning|n.|开始，开端\nbehalf|n.|代表某人，为了某人\nbehave|v.|守规矩，行为\nbehaviour|n.|行为，举止\nbehind|prep.|(表示位置)在…后面 ad. 在后面；向后\nbeing|n.|物；生物；人\nBelgium||* n. 比利时\nbelief|n.|信条，信念\nbelieve|v.|相信，认为\nbell|n.|钟,铃;钟(铃)声;钟形物\nbelly|n.|肚子\nbelong|vi.|属，附属\nbelow|prep.|在……下面\nbelt|n.|（皮）带\nbench|n.|长凳；工作台\nbend bent bent|adj.|弯曲的，变形的；vt. 使弯曲 【一般现在 过去式 过去分词】\nbeneath|prep.|在…下方（面）\nbeneficial|a.|有利的，有帮助的，有用的\nbenefit|n.|/ v.优势,益处,使…受益\nbent|a.|弯的\nbeside|prep.|在…旁边；靠近\nbesides|prep.|除…以外（还有） ad. 还有，此外\nbest|a.|& ad.最好的；最好地，最 n. 最好的（人或物）\nbestseller|n.|畅销书\nbetray|v.|出卖,泄露（机密）,辜负\nbetter|a.|& ad. 较好的，更好的；好些； 更好地；更，更多n. 较好的事物；较优者 v. 改善；胜过\nbetween|prep.|在（两者）之间；在…中间\nbeyond|prep.|(表示位置) 在…的那边\nbicycle|n.|自行车\nbid|v.|/ n. 出价，投标，向（某人）道别\nbig|a.|大的\nbike = bicycle|n.|自行车\nbill|n.|账单；法案，议案； （美）钞票，纸币\nbillion|num.|十亿，百亿\nbingo|n.|宾戈游戏\nbiochemistry|n.|生物化学\nbiography|n.|传记\nbiology|n.|生物（学）\nbird|n.|鸟\nbirdcage|n.|鸟笼\nbirth|n.|出生； 诞生\nbirthday|n.|生日\nbirthplace|n.|出生地；故乡\nbiscuit|n.|饼干\nbishop|n.|主教\nbit|n.|一点，一些，少量的\nbite bit bitten|v.|咬；叮 【一般现在 过去式 过去分词】\nbitter|a.|有苦味的；痛苦的，难过的；严酷的\nblack|n.|黑色 a. 黑色的\nblackboard|n.|黑板\nblame|n.|& v. 责备；责怪\nblank|n.|& a. 空格，空白（处）；空的；茫然无表情的\nblanket|n.|毛毯，毯子\nbleed|vi.|出血，流血\nbless|vt.|保佑，降福\nblind|a.|瞎的\nblock|n.|大块；（木、石等）块；街区；路障 vt. 阻塞；阻挡\nblood|n.|血，血液\nblouse|n.|宽罩衫；（妇女、儿童穿的）短上衣\nblow|n.|击；打击\nblow blew blown|v.|吹；刮风；吹气 【一般现在 过去式 过去分词】\nblue|n.|蓝色 a.蓝色的 a. 悲伤的；沮丧的\nboard|n.|木板；布告牌；委员会；（政府的）部 v. 上（船、火车、飞机）\nboat|n.|小船，小舟\nboating|n.|划船（游玩），泛舟 body n. 身体\nboatrace|n.|划船比赛\nbodybuilding|n.|健美\nboil|v.|沸腾；烧开；煮……\nbomb|n.|炸弹 v. 轰炸\nbond|n.|/v. 纽带，联系，使牢固\nbone|n.|骨头，骨质（复数bones骨骼；骨骸）\nbonus|n.|津贴，奖金，红利\nbook|n.|书；本子 v. 预定，定（房间、车票等）\nbookcase|n.|书橱\nbookmark|n.|书签\nbookshelf|n.|书架\nbookshop|n.|书店\nbookstore|n.|书店\nboom|n.|/ v. 繁荣，轰鸣，激增\nboot|n.|长统靴；靴\nbooth|n.|岗；（为某种用途而设的）亭或小隔间\nborder|n.|边缘；边境，国界\nbored|a.|（对人，事）厌倦的，烦闷的\nboring|a.|乏味的，无聊的\nborn|a.|出生\nborrow|v.|（向别人）借用；借\nboss|n.|领班；老板\nbotanical|a.|植物学的\nbotany|n.|植物； 植物学\nboth|a.|两；双 pron. 两者；双方\nbottle|n.|瓶子\nbottom|n.|底部；底\nbounce|v.|弹起，蹦，上下晃动\nbound|a.|被束缚的；被绑的；有义务的 v.& n. 跳跃\nboundary|n.|边界，界限\nbow|v.|& n. 鞠躬，弯腰行礼\nbowl|n.|碗\nbowling|n.|保龄球\nbox|n.|盒子，箱子\nboxing|n.|拳击（运动）\nboy|n.|男孩\nboycott|v.|拒绝购买，抵制\nbrain|n.|脑（子）\nbrake|n.|闸 vi. 刹车\nbranch|n.|树枝；分枝；分公司，分店；支部\nbrand|n.|品牌\nbrave|a.|勇敢的\nbravery|n.|勇气\nbread|n.|面包\nbreak|n.|间隙\nbreak broke broken|v.|打破（断，碎）；损坏，撕开 【一般现在 过去式 过去分词】\nbreakfast|n.|早餐\nbreakthrough|n.|重大进展，突破\nbreast|n.|乳房，胸脯\nbreath|n.|气息；呼吸\nbreathe|vi.|呼吸\nbreathless|a.|气喘吁吁的，上气不接下气的\nbrewery|n.|啤酒厂（公司）\nbrick|n.|砖；砖块\nbride|n.|新娘\nbridegroom|n.|新郎\nbridge|n.|桥\nbrief|a.|简洁的\nbright|a.|明亮的；聪明的\nbrilliant|a.|巧妙的，使人印象深刻的，技艺高的\nbring brought brought|vt.|拿来，带来，取来 【一般现在 过去式 过去分词】\nBritain||* n. 英国；不列颠\nBritish|a.|英国的；大不列颠的；英国人的\nbroad|a.|宽的，宽大的\nbroadcast|n.|广播节目\nbrochure|n.|资料（或广告）手册\nbroken|a.|弄坏了的\nbroom|n.|扫帚\nbrother|n.|兄；弟\nbrotherhood|n.|兄弟般的关系\nbrown|n.|褐色，棕色 a. 褐色的，棕色的\nbrunch|n.|早午饭（晚早饭）\nbrush|v.|刷；擦 n. 刷子\nbucket|n.|铲斗；桶\nBuddhism|n.|佛教\nBuddhist|n.|佛教徒\nbudget|n.|预算\nbuffet|n.|自助餐\nbuild built built|v.|建筑；造 【一般现在 过去式 过去分词】\nbuilding|n.|建筑物；房屋；大楼\nbun|n.|馒头；小甜面包\nbunch|n.|串,束,扎,大量,大批\nbungalow|n.|平房\nburden|n.|（义务，责任的）重担，负担\nbureaucratic|a.|官僚的\nburglar|n.|入室窃贼\nburial|n.|埋葬\nburn|v.|燃，烧，着火；使烧焦；使晒黑 n. 烧伤；晒伤\nburst|v.|突然发生； 突然发作\nbury|vt.|埋；葬\nbus|n.|公共汽车\nbus stop||n。公共汽车站\nbush|n.|灌木丛，矮树丛\nbusiness|n.|（本分）工作，职业；职责；生意，交易；事业\nbusinessman|n.|商人（男）；男企业家\nbusinesswoman|n.|商人（女）；女企业家\nbusy|a.|忙（碌）的\nbut|conj.|但是，可是 prep. 除了, 除……外\nbutcher|n.|vt. 肉店；屠夫 屠宰（动物）；残杀（人）\nbutter|n.|黄油，奶油\nbutterfly|n.|蝴蝶\nbutton|n.|纽扣；（电铃等的）按钮 v. 扣（纽扣） \nbuy bought bought|vt.|买【一般现在 过去式 过去分词】\nby|prep.|靠近，在…旁；在…时间；不迟于；被；用；由；乘（车）\nbye|int.|再见\ncab|n.|（美）出租车\ncabbage|n.|卷心菜，洋白菜\ncafe|n.|咖啡馆； 餐馆\ncafeteria|n.|自助餐厅\ncage||n 笼；鸟笼\ncake|n.|蛋糕，糕点；饼\ncalculate|v.|计算，核算，推测\ncall|n.|喊，叫；电话，通话 v. 称呼；呼唤；喊，叫\ncalm|a.|镇静,沉着的 v.镇静沉着\ncamel|n.|骆驼\ncamera|n.|照相机；摄像机\ncamp|n.|（夏令）营 vi.野营,宿营\ncampaign|n.|运动，战役\ncan|v.|可能；能够；可以 不能 n.（美）罐头；罐子\nCanada||* n. 加拿大\nCanadian|a.|加拿大的；加拿大人的 n. 加拿大人\ncanal|n.|运河；水道\ncancel|vt.|取消\ncancer||r n. 癌\ncandidate|n.|候选人，申请人\ncandle|n.|蜡烛\ncandy|n.|糖果\ncanteen|n.|餐厅；食堂\ncap|n.|（无檐的或仅在前面有檐的）帽子；（瓶子的）盖；（钢笔等的）笔套\ncapital|n.|首都.省会.大写；资本\ncapsule|n.|（药）胶囊\ncaptain|n.|（海军）上校；船长，舰长；队长\ncaption|n.|（图片，漫画等的）说明文字\ncar|n.|汽车，小卧车\ncarbon|n.|碳\ncard|n.|卡片；名片；纸牌\ncard games||纸牌游戏\ncare|n.|照料，保护；小心v. 介意……，在乎；关心\ncareful|a.|小心，仔细，谨慎的\ncareless|a.|粗心的，漫不经心的\ncarpenter|n.|木工，木匠\ncarpet|n.|地毯\ncarriage|n.|四轮马车;（火车）客车厢\ncarrier|n.|搬运者；媒介;（自行车等的）置物架；（车的）货架\ncarrot|n.|胡萝卜\ncarry|vt.|拿，搬，带，提，抬，背，抱，运等\ncartoon|n.|动画片，卡通；漫画\ncarve|vt.|刻；雕刻\ncase|n.|情况；病例；案件；真相 n. 箱；盒；容器\ncash|n.|现金，现钞 v. 兑现\ncassette|n.|磁带\ncast|v.|扔，抛，撒\ncastle|n.|城堡\ncasual|a.|漫不经心的，不经意的，非正式的\ncat|n.|猫 \ncatalogue|n.|目录\ncatastrophe|n.|灾难，灾祸，不幸事件\ncatch caught caught||v. 接住；捉住；赶上；染上（疾病） 【一般现在 过去式 过去分词】\ncategory|n.|类别，种类\ncater|v.|提供饮食，承办酒席\ncathedral|n.|大教堂（天主教）\ncatholic|a.|天主教的\ncattle|n.|牛（总称），家畜\ncause|n.|原因，起因 vt. 促使，引起，使发生\ncaution|n.|谨慎，小心，警告\ncautious|a.|小心的，谨慎的\ncave|n.|洞，穴；地窖\nCD||光盘 (compact disk的缩写)\nCD-ROM||信息储存光盘(compact disk read-only memory的缩写)\nceiling|n.|天花板，顶棚\ncelebrate|v.|庆祝\ncelebration|n.|庆祝；庆祝会\ncell|n.|（监狱的）单人牢房；（修道院等的）单人小室；（蜂巢的）小蜂窝，蜂房；［生物］ 细胞\ncellar|n.|地窖；地下储藏室\ncent|n.|美分（100 cents = 1 dollar）\ncenter|n.|中心，中央(美)\ncentigrade|a.|摄氏的\ncentimetre||(美 centimeter) n. 公分，厘米\ncentral|a.|中心，中央；主要的\ncentre|n.|中心，中央(英)\ncentury|n.|世纪，百年\nceremony|n.|典礼，仪式，礼节\ncertain|a.|（未指明真实名称的）某…；确定的，无疑的；一定会…\ncertainly|ad.|当然；一定，无疑\ncertificate|n.|证明，证明书\nchain|n.|链； 链条\nchain store||连锁店【空格符号】\nchair|n.|椅子\nchairman||(pl. chairmen) n. 主席，会长；议长\nchairwoman|n.|女主席, 女会长；女议长\nchalk|n.|粉笔\nchallenge|n.|挑战(性)\nchallenging|a.|具有挑战性的\nchampion|n.|冠军，优胜者\nchance|n.|机会，可能性\nchange|n.|零钱；找头v. 改变，变化；更换；兑换\nchangeable|a.|易变的，变化无常的\nchannel|n.|频道；通道；水渠\nchant|v.|/ n.反复呼喊\nchaos|n.|混乱，杂乱，紊乱\nchapter|n.|章\ncharacter|n.|（汉）字.字体；品格\ncharacteristic|a.|典型的，独特的\ncharge|v.|要求收费；索价；将(电池)充电 n. 费用；价钱\nchart|n.|图表；航海图\nchat||n. & vi. 聊天，闲谈\ncheap|a.|便宜的，贱\ncheat|n.|& v. 骗取，哄骗；作弊\ncheck|n.|检查；批改 vt. 校对，核对； 检查；批改\ncheek|n.|面颊，脸蛋\ncheer|n.|& vi.欢呼； 喝彩\nCheer up||振作起来！提起精神！\ncheerful|a.|兴高采烈的，快活的\ncheers|int.|干杯，(口)谢谢，再见\ncheese|n.|奶酪\nchef|n.|厨师长，主厨\nchemical|a.|化学的 n. 化学品\nchemist|n.|药剂师；化学家\nchemistry|n.|化学\ncheque||(美check) n. 支票\nchess|n.|棋\nchest|n.|箱子；盒子；胸部\nchew|vt.|咀嚼\nchick|n.|小鸡\nchicken|n.|鸡；鸡肉\nchief|a.|主要,首要的 n.领导，头\nchild|n.|孩子，儿童\nchildhood|n.|幼年时代，童年\nchildren|n.|孩子们，儿童们\nchimney|n.|烟囱，烟筒\nChina||* n. 中国\nChinese|a.|中国的；中国人的；中国话的，汉语的 n.中国人；中国话，汉语，中文\nchips|n.|(pl.)炸土豆条（片）\nchocolate|n.|巧克力\nchoice|n.|选择；抉择\nchoir|n.|合唱团，教堂的唱诗班\nchoke|n.|& v. 窒息\nchoose chose chosen|vt.|选择 【一般现在 过去式 过去分词】\nchopsticks|n.|筷子\nchorus|n.|合唱曲，歌咏队\nChristian|n.|基督教徒和天主教徒的总称\nChristmas|n.|圣诞节（12月25日）\nChristmas card||圣诞卡\nChristmas Eve||圣诞（前）夜\nChristmas tree||圣诞树\nchurch|n.|教堂；教会\ncigar|n.|雪茄烟\ncigarette|n.|纸烟，香烟\ncinema|n.|电影院；电影\ncircle|n.|/vt. 圆圈 将…圈起来\ncircuit|n.|环形路线，巡回赛\ncirculate|v.|（液体或气体）环流，循环\ncircumstance|n.|条件,环境,状况\ncircus|n.|马戏团\ncitizen|n.|公民；居民\ncity|n.|市，城市，都市\ncivil|a.|国内的；平民（非军人）的；民用的\ncivilian|n.|平民，老百姓\ncivilization|n.|文明\nclap|vi.|拍手；鼓掌\nclarify|v.|澄清，阐明\nclass|n.|（学校的）班；年级；课\nclassic|a.|一流的，典型的，有代表性的\nclassical|a.|传统的；古典的\nclassify|v.|分类，归类\nclassmate|n.|同班同学\nclassroom|n.|教室\nclaw|n.|爪\nclay|n.|黏土，陶土\nclean|vt.|弄干净，擦干净 a. 清洁的，干净的\ncleaner|n.|清洁工.,清洁器.,清洁剂\nclear|a.|清晰；明亮的；清楚的\nclearly|ad.|清楚地，无疑地\nclerk|n.|书记员；办事员；职员\nclever|a.|聪明的，伶俐的\nclick|v.|点击（计算机用语）\nclimate|n.|气候\nclimb|v.|爬，攀登\nclinic|n.|诊所\nclock|n.|钟\nclone|n.|克隆（无性繁殖出来的有机体群）\nclose|a.|亲密的；近，靠近 ad. 近，靠近 vt. 关，关闭\ncloth|n.|布\nclothes|n.|衣服；各种衣物\nclothing|n.|(总称) 衣服\ncloud|n.|云；云状物；阴影\ncloudy|a.|多云的，阴天的\nclub|n.|俱乐部；纸牌中的梅花\nclumsy|a.|笨拙的，不灵巧的\nco-worker|n.|合作者；同事【连字符】\ncoach|n.|教练；马车；长途车\ncoal|n.|煤；煤块\ncoast|n.|海岸；海滨\ncoat|n.|外套；涂层；表皮；皮毛 vt. 给……穿外套；涂上\ncock|n.|公鸡\ncocoa|n.|可可粉\ncoffee|n.|咖啡\ncoin|n.|硬币\ncoincidence|n.|巧合，巧事\ncoke|n.|可口可乐\ncold|a.|冷的，寒的 n. 寒冷；感冒，伤风\ncoldblooded|a.|(动物) 冷血的\ncollar|n.|衣领； 硬领\ncolleague|n.|同事\ncollect|vt.|收集，搜集\ncollection|n.|收藏品，收集物\ncollege|n.|学院；专科学校\ncollision|n.|碰撞事故\ncolor|n.|颜色 vt.给…着色，涂色【美】\ncolour|n.|颜色 vt.给…着色，涂色【英】\ncomb|n.|梳子 v. 梳\ncombine|vt.|使联合；使结合\ncome came come|vi.|来，来到 【一般现在 过去式 过去分词】\ncomedy|n.|喜剧\ncomfort|n.|安慰； 慰问\ncomfortable|a.|舒服的；安逸的；舒服自在的\ncomma|n.|逗号\ncommand|n.|& v. 命令\ncomment|n.|评论\ncommercial|a.|贸易的，商业的\ncommit|v.|犯（罪，错），自杀\ncommitment|n.|承诺,允诺,承担\ncommittee|n.|委员会\ncommon|a.|普通，一般；共有的\ncommunicate|v.|交际；传达（感情，信息等）\ncommunication|n.|交际,交往;通讯\ncommunism|n.|共产主义\ncommunist|n.|共产主义者 a. 共产党的；共产主义的\ncompanion|n.|同伴；同事\ncompany|n.|公司\ncompare|vt.|比较，对照\ncompass|n.|罗盘，指南针\ncompensate|v.|补偿，弥补\ncompete|vi.|比赛，竞赛\ncompetence|n.|能力,胜任,管辖权\ncompetition|n.|比赛，竞赛\ncompetitor|n.|竞赛者，比赛者\ncomplete|a.|完成vt. 完成，结束\ncomplex|a.|/ n. 复杂的，建筑群\ncomponent|n.|组成部分，部件\ncomposition|n.|作文；作曲\ncomprehension|n.|理解\ncompromise|v.|妥协,折中,让步\ncompulsory|a.|强制的,必须做的\ncomputer|n.|电子计算机\ncomputer game||电子游戏\ncomrade|n.|同志\nconcentrate|v.|聚精会神\nconcept|n.|概念\nconcern|v.|/ n. 涉及，关心\nconcert|n.|音乐会；演奏会\nconclude|v.|完成，结束\nconclusion|n.|结论；结束\nconcrete|a.|混凝土制的\ncondemn|v.|谴责，指责，宣判\ncondition|n.|条件，状况\nconduct|vt.|引导，带领\nconductor|n.|管理人；指导者；（车上的）售票员，列车员；乐队指挥\nconference|n.|(正式的)会议；讨论\nconfident|a.|自信的\nconfidential|a.|机密的，保密的\nconfirm|v.|证实，证明，确认\nconflict|n.|冲突，争执，争论\nconfuse|v.|使迷惑，混淆\ncongratulate|vt.|祝贺\ncongratulation|n.|祝贺，庆贺\nconnect|v.|连接，把…联系起来\nconnection|n.|连接物;接触,联系\nconscience|n.|良心，良知，内疚\nconsensus|n.|一致的意见，共识\nconsequence|n.|结果，后果\nconservation||n 保存；（自然资源的）保护，管理\nconservative|a.|保守的，守旧的；保守主义的；谨慎的 n.保守的人，保守主义\nconsider|vt.|考虑\nconsiderate|a.|体贴的\nconsideration|n.|考虑；关心\nconsist|v.|包含，组成，构成\nconsistent|a.|一致的，始终如一的，连续的\nconstant|a.|经常的，不断的\nconstitution|n.|宪法，章程，身体素质\nconstruct|v.|构筑；建造，建设\nconstruction|n.|建造,建设,建筑物\nconsult|v.|咨询，商量\nconsultant|n.|顾问\nconsume|v.|消耗，耗费（燃料，能量，时间等）\ncontain|v.|包含；包括；能容纳\ncontainer|n.|容器\ncontemporary|a.|属同时期的，同一时代的\ncontent|a.|甘愿的,满意的 n.内容\ncontinent|n.|大陆，大洲；陆地\ncontinue|vi.|继续\ncontradict|v.|反驳，驳斥，批驳\ncontradictory|a.|相互矛盾,对立的\ncontrary|n.|/ a. 相反 相反的\ncontribute|v.|贡献\ncontribution|n.|贡献\ncontrol|vt.|& n. 控制\ncontroversial|a.|引起争论的,有争议的\nconvenience|n.|便利\nconvenient|a.|便利的，方便的\nconventional|a.|依照惯例的，习惯的\nconversation|n.|谈话，交谈\nconvey|v.|表达，传递（思想，感情等）\nconvince|v.|使确信，使信服\ncook|n.|炊事员,厨师 v.烹调,做饭\ncooker|n.|炊具(锅、炉灶、烤炉等)\ncookie|n.|小甜饼\ncool|a.|凉的，凉爽的；酷\ncopy|n.|抄本，副本；一本（份，册……） v. 抄写；复印；（计算机用语）拷（备 份盘）\ncoral|n.|珊瑚；珊瑚虫\ncordless|a.|无线的\ncorn|n.|玉米，谷物\ncorner|n.|角；角落；拐角\ncorporation|n.|（大）公司\ncorrect|v.|改正；纠正 a. 正确的，对的；恰当的\ncorrection|n.|改正\ncorrespond|vi.|一致；与……相当；(与人)通信，有书信往来\ncorrupt|a.|/ v. 贪污的，腐败的，使腐化，堕落\ncost|v.|值（钱），花费 n. 价格\ncosy|a.|暖和舒适的,亲密无间的\ncottage|n.|(郊外)小屋,村舍,别墅\ncotton|n.|棉花 a. 棉花的\ncough|n.|& vi. 咳嗽\ncould modal|v.|（can的过去式）可以…；（表示许可或请求）可以…，行\ncount|vt.|数，点数\ncounter|n.|柜台，结账处\ncountry|n.|国家；农村，乡下\ncountryside|n.|乡下，农村\ncouple|n.|夫妇，一对\ncourage|n.|勇气； 胆略\ncourse|n.|过程；经过；课程\ncourt|n.|法庭；法院\ncourtyard|n.|庭院，院子\ncousin|n.|堂（表）兄弟，堂（表）姐妹\ncover|n.|盖子；罩 v. 覆盖，遮盖；掩盖\ncow|n.|母牛，奶牛\ncowboy|n.|（美国）牛仔;牧场骑士\ncrash|v.|/ n. 碰撞，撞击\ncrayon||n 蜡笔；蜡笔画\ncrazy|a.|疯狂的\ncream|n.|奶油，乳脂\ncreate|vt.|创造； 造成\ncreature|n.|生物，动物\ncredit|n.|信用；信赖；信誉\ncrew|n.|全体船员\ncrime|n.|（法律上的）罪，犯罪\ncriminal|n.|罪犯\ncriterion criteria|n.|标准，准则，原则【单数 复数】\ncrop|n.|庄稼；收成\ncross|a.|脾气不好的，易怒的 n. 十字形的东西 vt. 越过；穿过\ncrossing|n.|十字路口，人行横道\ncrossroads|n.|交叉路口\ncrowd|n.|人群 vt. 拥挤，群聚\ncrowded|a.|拥挤的\ncruel|a.|残忍的，残酷的；无情的\ncry|n.|叫喊；哭声 v. 喊叫；哭\ncube|n.|立方体\ncubic|a.|立方体的，立方形的\ncuisine|n.|饭菜，佳肴\nculture|n.|文化\ncup|n.|茶杯\ncupboard|n.|碗柜；橱柜\ncure|n.|& vt. 治疗；医好\ncurious|a.|好奇的；奇异的\ncurrency|n.|货币；现金\ncurriculum|n.|（学校的）全部课程\ncurtain|n.|窗帘\ncushion|n.|垫子\ncustom|n.|习惯，习俗，风俗习惯\ncustomer|n.|（商店）顾客，主顾\ncustoms|n.|海关，关税\ncut|v.|/ n. 切，剪，削，割, 伤口\ncycle|vi.|骑自行车\ncyclist|n.|骑自行车的人\ndad = daddy|n.|（口）爸爸，爹爹\ndaily|a.|每日的；日常的 ad. 每天 n. 日报\ndam|n.|水坝，堰堤\ndamage|n.|& vt. 毁坏，损害\ndamp|a.|& n. 潮湿（的）\ndance|n.|& vi. 跳舞\ndanger|n.|危险\ndangerous|a.|危险的\ndare|v.|& aux..（后接不带to的不定式；主要用于疑问，否定或条件句）敢，敢于\ndark|n.|黑暗；暗处；日暮 a. 黑暗的；暗淡的；深色的\ndarkness|n.|黑暗，阴暗\ndash|v.|& n. 快跑，冲刺，短跑\ndata|n.|资料，数据\ndatabase|n.|资料库，数据库\ndate|n.|日期；约会 n.枣\ndaughter|n.|女儿\ndawn|n.|黎明，拂晓\nday|n.|（一）天，（一）日；白天\ndaylight|n.|日光，白昼； 黎明\ndead|a.|死的；无生命的\ndeadline|n.|最后期限，截止日期\ndeaf|a.|聋的\ndeal|n.|量，数额；交易\ndear|int.|（表示惊愕）哎呀！唷！ a. 亲爱的；贵的\ndeath|n.|死\ndebate|n.|& v.讨论，辩论\ndebt|n.|债务；欠款\ndecade|n.|十年期\nDecember|n.|12月\ndecide|v.|决定；下决心\ndecision|n.|决定；决心\ndeclare|vt.|声明；断言\ndecline|v.|减少,下降,衰退,谢绝\ndecorate|vt.|装饰…，修饰…\ndecoration|n.|装饰，修饰\ndecrease|v.|减少，减小，降低\ndeed|n.|行为；事迹\ndeep|a.|深 ad. 深；深厚\ndeeply|ad.|深深地\ndeer|n.|鹿\ndefeat|vt.|击败；战胜\ndefence defences|n.|& v. 防御；防务【单数 复数】\ndefend|vt.|防守；保卫\ndegree|n.|程度；度数；学位\ndelay|v.|& n. 拖延，延误，延迟，延期；耽搁\ndelete|v.|删去\ndeliberately|ad.|故意,蓄意,存心\ndelicate|a.|易损的，易碎的\ndelicious|a.|美味的，可口的\ndelight|n.|快乐；乐事\ndelighted|a.|高兴的，快乐的\ndeliver|vt.|投递（信件，邮包等）\ndemand|vt.|要求\ndentist|n.|牙科医生 \ndepartment|n.|部门；（机关的）司，处；（大学的）系\ndepartment-store|n.|百货商场【连字符】\ndeparture|n.|离开，启程\ndepend|vi.|依靠，依赖，指望；取决于\ndeposit|v.|/ n. 订金，押金，放下，放置，储存\ndepth|n.|深，深度\ndescribe|vt.|描写，叙述\ndescription|n.|描述，描写\ndesert|n.|沙漠 vt. 舍弃； 遗弃\ndeserve|v.|（不用于进行时态）应得，应受\ndesign|n.|& vt. n. 设计，策划 图案，图样，样式\ndesire|vt.|& n. 要求；期望\ndesk|n.|书桌，写字台\ndesperate|a.|（因绝望而）不惜冒险的，不顾一切的，拼命的\ndessert|n.|甜点\ndestination|n.|目的地，终点\ndestroy|vt.|破坏，毁坏\ndetective|n.|侦探\ndetermination|n.|决心\ndetermine|vt.|决定；决心\ndevelop|v.|（使）发展；（使）发达；（使）发育；开发 vt. 冲洗（照片）\ndevelopment|n.|发展，发达，发育，开发\ndevote|vt.|把…奉献, 把…专用（于）\ndevotion|n.|奉献，奉献精神\ndiagram|n.|图表，图样\ndial|vt.|拨（电话号码）\ndialog|n.|对话【美】\ndialogue|n.|对话【英】\ndiamond|n.|钻石，金刚石；纸牌中的方块\ndiary|n.|日记；日记簿\ndictation|n.|听写\ndictionary|n.|词典，字典\ndie|v.|死\ndiet|n.|饮食\ndiffer|v.|相异，有区别\ndifference|n.|不同\ndifferent|a.|不同的，有差异的\ndifficult|a.|难；艰难；不易相处\ndifficulty|n.|困难，费力\ndig dug dug|v.|挖（洞沟）,掘 【一般现在 过去式 过去分词】\ndigest|v.|消化, 领会\ndigital|a.|.数字的，数码的\ndignity|n.|庄重，庄严，尊严。尊贵，高尚\ndilemma|n.|（进退两难的）窘境，困境\ndimension|n.|量度，尺寸，面积，程度，范围\ndine|v.|吃饭；（指正式）进餐\ndining-room||食堂，饭厅【连字符】\ndinner|n.|正餐，宴会\ndinosaur|n.|恐龙\ndioxide|n.|二氧化物\ndip|vt.|浸，蘸；把…放入又取出\ndiploma|n.|毕业文凭；学位证书\ndirect|a.|/ vt. 直接的；直达的；直截了当的 指挥；指导；监督；管理；指挥（演奏）；导演（电影）\ndirection|n.|方向；方位\ndirector|n.|所长，处长，主任；董事；导演\ndirectory|n.|姓名地址录\ndirt|n.|污物；脏物\ndirty|a.|脏的\ndisability|n..|残疾；无能\ndisabled|a.|残废的，残疾的\ndisadvantage|n.|不利条件；弱点\ndisagree|vi.|意见不一致，持不同意见\ndisagreement|n.|意见不一致；相违；争论\ndisappear|vi.|消失\ndisappoint|vt.|使失望\ndisappointment|n.|失望；沮丧\ndisaster|n.|灾难；祸患\ndiscount|n.|折扣\ndiscourage|vt.|（使）气馁；打消（做…的念头）\ndiscover|vt.|发现\ndiscovery|n.|发现\ndiscrimination|n.|歧视\ndiscuss|vt.|讨论，议论\ndiscussion|n.|讨论，辩论\ndisease|n.|病，疾病\ndisgusting|a.|极糟的，令人不快的，令人厌恶的\ndish|n.|盘，碟；盘装菜；盘形物\ndisk =disc|n.|磁盘\ndislike|vt.|不喜爱；厌恶\ndismiss|vt.|让……离开；遣散；解散；解雇\ndisobey|vt.|不服从\ndistance|n.|距离\ndistant|a.|远的，遥远的\ndistinction|n.|差别,区别,优秀,卓越\ndistinguish|v.|区分，辨别，分清\ndistribute|v.|分发，分配\ndistrict|n.|区；地区；区域\ndisturb|vt.|扰乱；打扰\ndisturbing|a.|令人不安的，引起恐慌的\ndive|vi.|跳水\ndiverse|v.|不同的，多种多样，形形色色的\ndivide|vt.|分，划分\ndivision|n.|（算术用语）除\ndivorce|v.|离婚\ndizzy|a.|头眩目晕的\ndo|v.|& aux. 做，干（用以构成疑问句及否定句。第三人称单数现在时用does） 不做，不干\ndoctor|n.|医生，大夫；博士\ndocument|n.|文件；文献\ndoes doesn't = does not|v.|动词do的第三人称单数现在式\ndog|n.|狗\ndoll|n.|玩偶，玩具娃娃\ndollar|n.|元（美国、加拿大、澳大利亚等国货币单位）\ndoor|n.|门\ndormitory|n.|学生宿舍（缩写式dorm）\ndot|n.|点，小点，圆点\ndouble|a.|两倍.双的 n. 两个.双\ndoubt|n.|& v. 怀疑，疑惑\ndown|prep.|沿着，沿…而下 ad. 向下\ndownload|n.|& v. 下载\ndownstairs|ad.|在楼下；到楼下\ndowntown|ad.|往或在城市的商业区（或中心区、闹市区） n. 城市的商业区，中心区，闹市区 a.城市的商业区的，中心区的，闹市区的\ndownward|ad.|向下\ndozen|n.|十二个；几十，许多\ndraft|n.|/ v. 草稿，草案，起草，草拟\ndrag|v.|拖；拽\ndraw drew drawn|v.|绘画；绘制；拉，拖；提取（金钱） 【一般现在 过去式 过去分词】\ndrawback|n.|缺点，不利条件\ndrawer|n.|抽屉\ndrawing|n.|图画，素描,绘画\ndream|n.|& vt. 梦，梦想\ndress|n.|女服，连衣裙；(统指)服装；童装 v. 穿衣；穿着\ndrier =dryer|n.|烘干机；吹风机\ndrill|n.|钻头；（反复的）训练 vt. 钻(孔)， 在…上钻孔；重复训练\ndrink|n.|饮料；喝酒 \ndrink drank drunk|v.|喝，饮 【一般现在 过去式 过去分词】\ndrive drove driven|v.|驾驶，开（车）；驱赶 【一般现在 过去式 过去分词】\ndriver|n.|司机，驾驶员\ndrop|n.|滴 v.掉下.落下.投递.放弃\ndrown|vi.|溺死；淹没\ndrug|n.|药，药物；毒品\ndrum|n.|鼓\ndrunk|a.|醉的\ndry|v.|使…干；弄干；擦干 a. 干的；干燥的\nduck|n.|鸭子\ndue|a.|预期的；约定的\ndull|a.|阴暗的；单调无味\ndumpling|n.|饺子\nduring|prep.|在…期间；在…过程中\ndusk|n.|黄昏\ndust|n.|灰尘，尘土\ndustbin|n.|垃圾箱\ndusty|a.|尘土般的，尘土多的\nduty|n.|责任，义务\nDVD||数码影碟(digital versatile disk)\nDynamic|a.|充满活力,精力充沛的\nDynasty|n.|王朝，朝代\neach|a.|& pron.每人.每个.每件\neager|a.|渴望的，热切的\neagle|n.|鹰\near|n.|耳朵.耳状物；听力，听觉\nearly|a.|早的 ad. 早地\nearn|vt.|挣得，赚得\nearth|n.|地球；土，泥；大地\nearthquake|n.|地震\nease|v.|减轻；缓解（难度或严重程度）\neasily|ad.|容易地\neast|a.|东方；东部的；朝东的；从东方来 ad. 在东方；向东方；从东方 n. 东，东方；东部\nEaster|n.|复活节\neastern|a.|东方的；东部的\neastwards|ad.|向东\neasy|a.|容易的，不费力的\neasygoing|a.|随和的\neat ate eaten|v.|吃 【一般现在 过去式 过去分词】\necology|n.|生态，生态学\nedge|n.|边缘\nedition|n.|（发行物的）版，版（本）\neditor|n.|编辑\neducate|vt.|教育，培养\neducation|n.|教育，培养\neducator|n.|教育家\neffect|n.|效果；作用\neffort|n.|努力，艰难的尝试\negg|n.|蛋；卵\neggplant|n.|茄子\nEgypt|n.|埃及\nEgyptian|a.|埃及的；埃及人的；埃及语的 n. 埃及人\neight|num.|八\neighteen|num.|十八\neighth|num.|第八\neighty|num.|八十\neither|a.|两方任一方的；二者之一 conj. 二者之一；要么……\nelder|n.|长者；前辈\nelect|vt.|（投票）选举\nelectric|a.|电的\nelectrical|a.|电的；电器的\nelectricity|n.|电；电流\nelectronic|a.|电子的\nelegant|a.|文雅的,漂亮的,精美的\nelephant|n.|象\neleven|num.|十一\nelse|ad.|别的，其他的\nemail|n.|电子邮件\nembarrass|v.|使窘迫，尴尬\nembassy|n.|大使馆\nemergency|n.|紧急情况或状态\nemperor|n.|皇帝\nempire|n.|帝国\nemploy|vt.|雇佣\nempty|a.|空的\nencourage|vt.|鼓励\nencouragement|n.|鼓励\nend|n.|末尾；终点；结束 v. 结束，终止\nending|n.|结局；结尾，最后\nendless|a.|无止境的； 没完的\nenemy|n.|敌人；敌军\nenergetic|a.|精力旺盛的\nenergy||y n. 精力，能量\nengine|n.|发动机，引擎\nengineer|n.|工程师；技师\nEngland|n.|英格兰\nEnglish|a.|英国的，英国人的，英语的 n. 英语\nEnglish-speaking|a.|说英语的【连字符】\nenjoy|vt.|欣赏；享受乐趣；喜欢\nenjoyable|a.|愉快的；有趣的\nenlarge|vt.|扩大\nenough|n.|足够；充足 a. 足够；充分的 ad. 足够地；充分地\nenquiry|n.|询问\nenter|vt.|进入\nenterprise|n.|公司，企，事业单位\nentertainment|n.|娱乐\nenthusiastic|a.|热情的，热心的\nentire|a.|整个的，全部的\nentrance|n.|入口；入场；进入的权利;入学许可\nentry|n.|进入\nenvelope|n.|信封\nenvironment|n.|环境\nenvy|vt.|& n. 忌妒； 羡慕\nequal|a.|平等的 vt.等于，使等于\nequality|n.|平等\nequip|vt.|提供设备；装备；配备\nequipment|n.|装备，设备\neraser|n.|橡皮擦；黑板擦\nerror|n.|错误；差错\nerupt|v.|（火山）爆发，喷发\nescape|n.|& vi. 逃跑；逃脱\nespecially|ad.|特别，尤其\nessay|n.|散文；文章；随笔\nEurope|n.|欧洲\nEuropean|a.|欧洲的，欧洲人的 n. 欧洲人\nevaluate|v.|估值，评价，评估\neven|ad.|甚至，连（…都）；更\nevening|n.|傍晚，晚上\nevent|n.|事件，大事\neventually|ad.|最终地\never|ad.|曾经；无论何时\nevery|a.|每一，每个的\neverybody|pron.|每人，人人\neveryday|a.|每日的；日常的\neveryone|pron.|每人，人人\neverything|pron.|每件事，事事\neverywhere|ad.|到处\nevidence|n.|证据，证明\nevident|a.|清楚的，显而易见的\nevolution|n.|进化，演变\nexact|a.|精确的；确切的\nexactly|ad.|精确地；确切地\nexam = examination|n.|考试，测试；检查；审查\nexamine|vt.|检查；诊察\nexample|n.|例子；榜样\nexcellent|a.|极好的，优秀的\nexcept|prep.|除……之外\nexchange|n.|交换，掉换；交流\nexcite|vt.|使兴奋，使激动\nexcuse|n.|借口.辩解 vt.原谅.宽恕\nexercise|n.|锻炼，做操；练习，习题 vi. 锻炼\nexhibition|n.|展览；展览会\nexist|vi.|存在\nexistence|n.|存在；生存；存在物\nexit|n.|出口，太平门\nexpand|v.|扩大，增加，扩展\nexpect|vt.|预料；盼望；认为\nexpectation|n.|预料；期望\nexpense|n.|消费； 支出\nexpensive|a.|昂贵的\nexperience|n.|经验；经历\nexperiment|n.|实验\nexpert|n.|专家，能手\nexplain|vt.|解释，说明\nexplanation|n.|解释，说明\nexplicit|a.|清楚明白,易于理解的\nexplode|v.|（使）爆炸\nexploit|vt.|开采.开发.利用.剥削\nexplore|v.|探险\nexplorer|n.|探险者\nexport|n.|/ v.出口，输出\nexpose|vt.|揭露\nexpress|vt.|表达；表示；表情 n. 快车，特快专递\nexpression|n.|表达；词句；表示，说法；表情\nextension|n.|扩大，延伸\nextra|a.|额外的，外加的\nextraordinary|a.|离奇的；使人惊奇的\nextreme|a.|极其的，非常的\nextremely|ad.|极其，非常\neye|n.|眼睛\neyesight|n.|视力；视觉\neyewitness|n.|目击证人\nface|n.|脸 vt. 面向；面对\nfacial|a.|面部用的\nfact|n.|事实，现实\nfactory|n.|工厂\nfade|vi.|褪色，（颜色）消退\nfail|v.|失败；不及格；衰退\nfailure|n.|失败\nfair|a.|公平的，合理的 a. (肤色)白皙的； （人）白肤金发的 n. 集市；庙会；展览会\nfairly|ad.|公正地，正当地；相当（程度）地\nfairness|n.|公平；公正\nfaith|n.|信仰；信念\nfall|n.|（美）秋季\nfalse|a.|不正确的；假的\nfamiliar|a.|熟悉的\nfamily|n.|家庭；家族；子女\nfamily name||姓氏\nfamous|a.|著名的\nfan|n.|（电影、运动等的）迷；热心的爱好者（支持者） n. 风扇\nfancy|a.|花式；装饰的；奇特的\nfantastic|a.|(口语)极好的，美妙的，很棒的\nfantasy||n 幻想，梦想\nfar||(farther, farthest 或further , furthest) a.& ad. 远的；远地\nfare|n.|（车或船的）费用，票（价）\nfarm|n.|农场；农庄\nfarmer|n.|农民\nfast|a.|快的，迅速的；紧密的 ad. 快地，迅速地；紧密地\nfasten|vt.|扎牢；扣住\nfat|n.|脂肪 a. 胖的；肥的\nfather|n.|父亲\nfault|n.|缺点，毛病\nfavour||(美favor) n. 恩惠；好意；帮助\nfavourite||(美 favorite) a. 喜爱的 n. 特别喜爱的人（或物）\nfax|n.|传真\nfear|n.|害怕；恐惧； 担忧\nfeast|n.|盛宴，宴会，（宗教的）节日\nfeather|n.|羽毛\nFebruary|n.|2月\nfederal||l a.中央的（政府）联邦的\nfee|n.|费，费用\nfeed fed fed|vt.|喂（养）；饲（养） 【一般现在 过去式 过去分词】\nfeel felt felt|v.|& link 感觉，觉得；摸，触 【一般现在 过去式 过去分词】\nfeeling|n.|感情；感觉\nfellow|n.|同伴；伙伴\nfemale|n.|女(的)；雌(的)； 英尺\nfence|n.|栅栏；围栏；篱笆\nferry|n.|渡船\nfestival|a.|节日的，喜庆的\nfetch|vt.|（去）取（物）来，（去）带（人）来\nfever|n.|发烧；发热\nfew|pron.|不多；少数 不多的；少数的\nfibre||(美fiber) n. 纤维质\nfiction|n.|小说，虚构的事\nfield|n.|田地；牧场；场地\nfierce|a.|猛烈的\nfifteen|num.|十五\nfifth|num.|第五\nfifty|num.|五十\nfight|n.|打仗（架），争论\nfighter|v.|战士；斗士\nfigure|n.|数字；数目；图；图形；（人的）身型；人物；（绘画、雕刻）人物像 vt.（美口语）认为，判断.（在心里）想像，描绘\nfile|n.|公文柜；档案(计算机)文档\nfill|vt.|填空，装满\nfilm|n.|电影；影片；胶卷vt. 拍摄，把……拍成电影\nfinal|a.|最后的；终极的\nfinance|n.|资金，财政，财务\nfind||(found, found) vt. 找到，发现，感到\nfine|a.|细的；晴朗的；美好的；（身体）健康的 n.& v. 罚款\nfinger|n.|手指\nfingernail|n.|指甲\nfinish|v.|结束；做完\nfire|n.|火；火炉；火灾 vi. 开火，开（枪，炮等），射击\nfirefighter|n.|消防人员\nfireplace|n.|壁炉\nfirewood|n.|木柴\nfirework|n.|焰火\nfirm|n.|公司;企业 a.坚固的,坚定的\nfirmly|ad.|牢牢地\nfirst|num.|第一 a.& ad. 第一；首次；最初 n. 开始；开端\nfish|n.|鱼；鱼肉 vi. 钓鱼；捕鱼\nfisherman|n.|渔民；钓鱼健身者\nfist|n.|拳(头)\nfit|a.|健康的, 适合的 v. （使）适合，安装\nfitting room||试衣间\nfive|num.|五\nfix|vt.|修理；安装；确定，决定\nflag|n.|旗；标志；旗舰\nflame|n.|火焰，光辉\nflaming|a.|火红的；火焰般的\nflash|n.|闪；闪光； 转瞬间\nflashlight|n.|手电\nflat|a.|平的 n. 楼中一套房间； 公寓(常用复数)\nflee||(fled, fled) v. 逃走；逃跑\nflesh|n.|肉\nflexible|a.|灵活的，可变动的\nflight|n.|航班 n. 楼梯的一段\nfloat|vi.|漂浮，浮动\nflood|n.|洪水 vt. 淹没，使泛滥\nfloor|n.|地面，地板.（楼房的）层\nflour|n.|面粉，粉\nflow|vi.|流动\nflower|n.|花\nflu|n.|流行性感冒\nfluency|n.|（外语）流利，流畅\nfluent|a.|（外语）流利的，流畅\nfly|n.|飞行；苍蝇\nfly flew flown|vi.|（鸟、飞机）飞；（人乘飞机）飞行；（旗子等）飘动 vt. 空运（乘客，货物等）；放（风筝、飞机模型等） 【一般现在 过去\nfocus|v.|/ n.集中（注意力，精力）于，焦点，中心点\nfog|n.|雾\nfoggy|a.|多雾的\nfold|vt.|折叠；合拢\nfolk|a.|民间的\nfollow|vt.|跟随；仿效；跟得上\nfollowing|a.|接着的；以下的\nfond|a.|喜爱的，爱好的\nfood|n.|食物，食品\nfool|n.|傻子，蠢人\nfoolish|a.|愚蠢的，傻的\nfoot feet|n.|足，脚；英尺【单数 复数】\nfootball|n.|（英式）足球；（美式）橄榄球\nfor|prep.|为了…；向…，往…；与…交换；防备…；适合…；因为…；在…期 间；对于…；对…来说 conj. 因为，由于\nforbid||(forbade, forbidden) vt. 禁止，不许\nforce|vt.|强迫，迫使\nforecast|n.|& vt. 预告\nforehead|n.|前额\nforeign|a.|外国的\nforeigner|n.|外国人\nforesee||(foresaw, foreseen) vt.预见.预知\nforest|n.|森林\nforever|ad.|永远；永恒的\nforget||(forgot, forgotten) v. 忘记；忘掉\nforgetful|a.|健忘的，不留心的\nforgive||(forgave, forgiven) vt. 原谅，宽恕\nfork|n.|叉，餐叉\nform|n.|表格；形式；结构\nformat|n.|安排，计划，设计\nformer|a.|以前的，从前的；（两者之中的）前者\nfortnight|n.|十四日，两星期\nfortunate|a.|幸运的； 侥幸的\nfortune|n.|财产；运气\nforty|num.|四十\nforward|ad.|将来.今后.向前，前进\nfound|vt.|成立，建立\nfounding|n.|成立，建立\nfountain|n.|喷泉\nfour|num.|四\nfourteen|num.|十四\nfourth|num.|第四\nfox|n.|狐狸\nfragile|a.|易碎的，易损的\nfragrant|a.|香的，芳香的\nframework|n.|（建筑物）框架，结构\nfranc|n.|法郎\nFrance|n.|法国\nfree|a.|自由，空闲的；免费的\nfreedom|n.|自由\nfreeway|n.|高速公路\nfreeze||(froze, frozen) vi. 结冰\nfreezing|a.|冻结的；极冷的\nFrench|n.|法语 a法国的；法国人的；法语的\nFrenchman||(复 Frenchmen) n. 法国人（男）\nfrequent|a.|经常的；频繁的\nfresh|a.|新鲜的\nfriction|n.|摩擦\nFriday|n.|星期五\nfridge =refrigerator|n.|冰箱\nfried|a.|油煎的\nfriend|n.|朋友\nfriendly|a.|友好的\nfriendship|n.|友谊，友情\nfright|n.|惊恐；恐吓\nfrighten|vt.|使惊恐，吓唬\nfrog|n.|青蛙\nfrom|prep.|从；从…起.距.来自\nfrom mouth to mouth|ad.|口口相传；人传人地\nfront|a.|前面的；前部的 n. 前面；前部；前线\nfrontier|n.|前沿 ，边界；前线\nfrost|n.|霜\nfruit|n.|水果；果实\nfruit juice|n.|果汁\nfry|vt.|用油煎；用油炸\nfuel|n.|燃料\nfull|a.|满的，充满的；完全的\nfun|n.|有趣的事，娱乐，玩笑\nfunction|n.|/ v. 作用,功能,运转\nfundamental|a.|十分重大的，根本的\nfuneral|n.|葬礼\nfunny|a.|有趣的，滑稽可笑的\nfur|n.|毛皮；皮子\nfurnished|a.|配备了家具的\nfurniture|n.|（总称）家具\nfuture|n.|将来\ngain|vt.|赢得；挣得\ngale|n.|强风（约每小时60英里）\ngallery|n.|画廊；美术品陈列室\ngallon|n.|加仑\ngame|n.|游戏；运动；比赛\ngarage|n.|汽车间（库）\ngarbage|n.|垃圾\ngarden|n.|花园，果园，菜园\ngardening|n.|园艺学\ngarlic|n.|大蒜\ngarment|n.|（一件）衣服\ngas|n.|煤气\ngate|n.|大门\ngather|v.|聚集；采集\ngay|a.|（男）同性恋的；快活的，愉快的\ngeneral|a.|大体，笼统的，总的\ngeneration|n.|代，一代\ngenerous|a.|慷慨大方的\ngentle|a.|温柔的，轻轻的\ngentleman|n.|绅士，先生；有身份、有教养的人\ngeography|n.|地理学\ngeometry|n.|几何学\nGerman|a.|德国的，德国人的，德语的 n. 德国人，德语\nGermany||* n. 德国\ngesture|n.|姿势，手势\nget got got|vt.|成为；得到；具有；到达 【一般现在 过去式 过去分词】\ngettogether|n.|聚会\ngift|n.|赠品；礼物\ngifted|a.|有天赋的；有才华的\ngiraffe|n.|长颈鹿\ngirl|n.|女孩\ngive gave given|vt.|给,递给,付出,给予 【一般现在 过去式 过去分词】\nglad|a.|高兴的；乐意的\nglance|vi.|匆匆一看；一瞥\nglare|v.|瞪眼,怒目而视,闪耀\nglass|n.|玻璃杯,玻璃；(复)眼镜\nglasshouse|n.|温室，暖房\nglobe|n.|地球仪,地球\nglory|n.|巨大的光荣; 荣誉;赞美\nglove|n.|手套\nglue|n.|胶水\ngo went gone|vi.|去；走；驶；通到；到达 n. 尝试（做某事） 【一般现在 过去式 过去分词】\ngoal|n.|（足球）球门，目标\ngoat|n.|山羊\ngod|n.|神，（大写）上帝\ngold|n.|黄金 a 金的，黄金的\ngold medal||金牌\ngolden|a.|金(黄)色的\ngoldfish|n.|金鱼\ngolf|n.|高尔夫球\ngood better best|a.|好；良好【比较级 最高级】\ngood-bye|int.|再见；再会【连字符】\ngoodness|n.|善良，美德\ngoods|n.|商品，货物\ngoose geese|n.|鹅【单数 复数】\ngovern|v.|统治；管理\ngovernment|n.|政府\ngown|n.|礼服，长外衣，睡衣\ngrade|n.|等级；（中小学的）学年；成绩，分数\ngradually|ad.|逐渐地\ngraduate|v.|毕业\ngraduation|n.|毕业，毕业典礼\ngrain|n.|谷物，谷类\ngram|n.|克(重量单位)\ngrammar|n.|语法\ngrand|a.|宏伟的\ngrandchild|n.|(外)孙或孙女.孙辈\ngranddaughter|n.|（外）孙女\ngrandma = grandmother|n.|奶奶；外婆\ngrandpa = grandfather|n.|爷爷,外公\ngrandparents|n.|祖父母.外祖父母\ngrandson|n.|（外）孙子\ngranny|n.|老奶奶；祖母；外婆\ngrape|n.|葡萄\ngraph|n.|图表，曲线图\ngrasp|v.|抓住；紧握\ngrass|n.|草；草场；牧草\ngrateful|a.|感激的，感谢的\ngravity|n.|重力，地球引力\ngreat|a.|伟大的,重要的,好极了 ad. （口语）好极了，很好\nGreece||* n. 希腊\ngreedy|a.|贪婪的\nGreek|a.|/ n. 希腊的，希腊人的，希腊语的 ; 希腊人，希腊语\ngreen|a.|绿色的；青的 n. 绿色\ngreengrocer|n.|（英）蔬菜水果商\ngreet|vt.|问候；向……致敬\ngreeting|n.|祝贺\ngrey|a.|灰色的； 灰白的；也作 gray\ngrill|n.|（烧食物的）烤架\ngrocer|n.|零售商人；食品店\nground|n.|地面\ngroup|n.|组，群\ngrow grew grown|v.|生长；发育；种植；变成 【一般现在 过去式 过去分词】\ngrowth|n.|生长，增长\ngruel|n.|粥\nguarantee|v.|保证，担保\nguard|n.|防护装置，警戒\nguess|vi.|猜\nguest|n.|客人，宾客\nguidance|n.|引导，指导\nguide|n.|向导，导游者\nguilty|a.|有罪,犯法的,做错事的\nguitar|n.|吉他，六弦琴\ngun|n.|枪，炮\ngym =gymnasium|n.|体操；体育馆；健身房\ngymnastics|n.|体操\nha|int.|哈(笑声)\nhabit|n.|习惯，习性\nhair|n.|头发\nhaircut|n.|（男子）理发\nhalf|a.|& n. 半，一半，半个\nhall|n.|大厅,会堂,礼堂;过道\nham|n.|火腿\nhamburger|n.|汉堡包\nhammer|n.|锤子，锣锤\nhand|n.|手；指针 v. 递；给；交付 交上；交进\nhandbag|n.|女用皮包，手提包\nhandful|n.|(一)把；少数，少量\nhandkerchief|n.|手帕\nhandle|n.|柄，把柄 v. 处理\nhandsome|a.|英俊的\nhandtruck|n.|手推运货车\nhandwriting|n.|书法\nhandy|a.|便利的，顺手的 hang(hanged,hanged) v. 处（人）绞刑；上吊\nhang hung hung|v.|悬挂，吊着；把……吊起 【一般现在 过去式 过去分词】\nhappen|vi.|（偶然）发生\nhappily|ad.|幸福地，快乐地\nhappiness|n.|幸福，愉快\nhappy|a.|幸福；快乐的，高兴的\nharbor|n.|港口【美】\nharbour|n.|港口【英】\nhard|ad.|努力地；使劲；猛烈地 a.硬的；困难的；艰难的\nhardly|ad.|几乎不\nhardship|n.|困难\nhardworking|a.|努力工作的\nharm|n.&v.|伤害；损伤\nharmful|a.|有害的；致伤的\nharmless|a.|无害的;不致伤的\nharmony|n.|融洽，和睦\nharvest|n.|& vt. 收割，收获（物）\nhat|n.|帽子(一般指有边的)；礼帽\nhatch|v.|（鸟、鸡）孵蛋\nhate|vt.|& n. 恨，讨厌\nhave has had had|vt.|有；吃；喝；进行；经受【一般现在 第三人称单数 过去式 过去分词】\nhawk|n.|鹰\nhay|n.|作饲料用的干草\nhe|pron.|他\nhead|n.|头；头脑(像)；才智；首脑；源头；标题 a. 头部的；主要的；首席的 v. 率领；加标题；用头顶；出发；(船等)驶向\nheadache|n.|头疼\nheadline|n.|（报刊的）大字标题\nheadmaster|n.|（英）中小学校长\nheadmistress|n.|女校长\nheadteacher|n.|中小学班主任\nhealth|n.|健康，卫生\nhealthy|a.|健康的，健壮的\nheap|n.|堆 v. 堆起来\nhear heard heard|v.|听见；听说,得知【一般现在 过去式 过去分词】\nhearing|n.|听力\nheart|n.|心.心脏, 纸牌中的红桃\nheat|n.|热 vt. 把……加热\nheaven|n.|天，天空\nheavily|ad.|重地，大量地\nheavy|a.|重的\nheel|n.|脚后跟\nheight|n.|高，高度\nhelicopter|n.|直升飞机\nhello|int.|喂；你好（表示打招呼，问候或唤起注意）\nhelmet|n.|头盔\nhelp|n.|& vt. 帮助，帮忙\nhelpful|a.|有帮助的，有益的\nhen|n.|母鸡\nher|pron.|她(宾格),她的\nherb|n.|草药\nhere|ad.|这里，在这里；向这里\nhero|n.|英雄，勇士，男主角\nheroine|n.|女英雄，女主角\nhers|pron.|她的\nherself|pron.|她自己\nhey|int.|嘿！\nhi|int.|你好（表示打招呼、问候或唤起注 意）\nhibernate|vi.|冬眠\nhibernation|n.|冬眠\nhide and seek||捉迷藏\nhide hid hidden|v.|把…藏起来，隐藏【一般现在 过去式 过去分词】\nhigh|a.|高的;高度的 ad. 高地\nhighway|n.|公路,主要交通道路\nhill|n.|小山;丘陵;土堆;斜坡\nhillside|n.|（小山）山腰，山坡\nhilly|a.|丘陵的； 多小山的\nhim|pron.|他（宾格）\nhimself|pron.|他自己\nhire|vt.|租用\nhis|pron.|他的\nhistory|n.|历史，历史学\nhit hit hit|n.|& vt. 打,撞,击中【一般现在 过去式 过去分词】\nhive|n.|蜂房；蜂箱\nhobby|n.|业余爱好，嗜好\nhold held held|vt.|拿；抱；握住；举行；进行\nhole|n.|洞，坑\nholiday|n.|假日；假期\nholy|a.|神圣的\nhome|n.|家 ad. 到家；回家\nhomeland|n.|祖国\nhometown|n.|故乡\nhomework|n.|家庭作业\nhonest|a.|诚实的，正直的\nhoney|n.|蜂蜜\nHong Kong||* n. 香港\nhonor|n.|荣誉，光荣 vt. 尊敬，给予荣誉【美】\nhonour|n.|荣誉，光荣 vt. 尊敬，给予荣誉【英】\nhook|n.|& v. 钩子；衔接，连接\nhooray|int.|好哇！（欢呼声）\nhope|n.|& v. 希望\nhopeful|a.|有希望的；有前途的\nhopeless|a.|没有希望,不可救药的\nhorrible|a.|令人恐惧；恐怖的\nhorse|n.|马\nhospital|n.|医院\nhost|n.|主人；节目主持人 v. 做主人招待\nhostess|n.|女主人\nhot|a.|热的\nhot dog|n.|热狗(红肠面包)\nhotel|n.|旅馆，饭店，宾馆\nhour|n.|小时\nhouse|n.|房子；住宅\nhousewife|n.|家庭主妇\nhousework|n.|家务劳动\nhow|ad.|怎样,如何；多少；多么\nhowever|ad.|可是 conj. 然而，可是，尽管如此\nhowl|vi.|嚎叫，嚎哭\nhug|v.|拥抱\nhuge|a.|巨大的，庞大的\nhuman|a.|人的，人类的\nhuman being||人\nhumor|n.|幽默,幽默感【美】\nhumorous|a.|富于幽默的\nhumour|n.|幽默,幽默感【英】\nhundred|num.|百\nhunger|n.|饥饿\nhungry|a.|（饥）饿的\nhunt|vt.|寻找；狩猎，猎取\nhunter|n.|猎人\nhurricane|n.|飓风，十二级风\nhurry|vi.|赶快；急忙\nhurt hurt hurt|vt.|伤害，受伤；伤人感情 【一般现在 过去式 过去分词】\nhusband|n.|丈夫\nhydrogen|n.|氢\nI|pron.|我\nice|n.|冰\nice-cream|n.|冰淇淋【连字符】\nIceland||* n. 冰岛\nidea|n.|主意,意见,打算,想法\nidentification|n.|鉴定，辨别\nidentity|n.|身份，特征\nidiom|n.|习语，成语\nif|conj.|如果,假使,是否,是不是\nignore|v.|忽视，对…不理会\nill|a.|有病的；不健康的\nillegal|a.|非法的\nillness|n.|疾病\nimagine|vt.|想像，设想\nimmediate|a.|立即的，马上\nimmediately|ad.|立即\nimmigration|n.|移民\nimport|v.|& n. 进口，输入\nimportance|n.|重要性\nimportant|a.|重要的\nimpossible|a.|不可能的\nimpress|vt.|留下极深的印象\nimpression|n.|印象，感觉\nimprove|vt.|改进，更新\nin|prep.|在…里(内)；在…；以… ad. 在家，在内，向内\ninch|n.|英寸\nincident|n.|事件\ninclude|vt.|包含，包括\nincome|n.|收入，所得\nincorrect|a.|不正确的，错误的\nincrease|v.|& n. 增加，繁殖\nindeed|a.|确实；实在\nindependence|n.|独立\nindependent|a.|独立的,有主见的\nIndia||* n. 印度\nIndian|a.|（美洲）印地安人的； 印度人的 n. 印地安人；印度人\nIndicate|v.|表明，象征，暗示\nindustry|n.|工业，产业\ninfluence|n.|& v. 影响\ninform|vt.|告诉； 通知\ninformation|n.|信息\ninformation desk||问讯处\ninitial|a.|开始的，最初的\ninjure|vt.|损害，伤害\ninjury|n.|受伤处\nink|n.|墨水，油墨\ninland|a.|内陆的；内地的\ninn|n.|小旅店；小饭店\ninnocent|a.|无辜的，清白的\ninsect|n.|昆虫\ninsert|vt.|插入\ninside|prep.|在…里面 ad.在里面\ninsist|vi.|坚持；坚决认为\ninspect|vt.|检查；检验；审视\ninspire|vt.|鼓舞； 激励\ninstant|a.|瞬间；刹那\ninstead|ad.|代替，顶替\ninstitute|n.|(研究)所, 院，学院\ninstitution|n.|(慈善、宗教等性质的)公共机构； 学校\ninstruct|vt.|通知；指示；教\ninstruction|n.|说明,须知;教导\ninstrument|n.|乐器;工具,器械\ninsurance|n.|保险\ninsure|vt.|给……保险\nintelligence|n.|智力,才智,智慧\nintend|vt.|想要，打算\nintention|n.|打算,计划,意图\ninterest|n.|兴趣，趣味;利息\ninteresting|a.|有趣的\ninternational|a.|国际的\ninternet|n.|互联网，英特网\ninterpreter|n.|翻译\ninterrupt|v.|打扰，打断\ninterval|n.|间歇；间隔\ninterview|n.|& vt.采访,会见,面试\ninto|prep.|到…里;向内；变成\nintroduce|vt.|介绍\nintroduction|n.|引进，介绍\ninvent|vt.|发明，创造\ninvention|n.|发明，创造\ninventor|n.|发明者，创造者\ninvitation|n.|邀请，请帖\ninvite|vt.|邀请，招待\nIreland||* n. 爱尔兰\nIrish|a.|爱尔兰的，爱尔兰人的\niron|n.|铁，熨斗 vt. 熨烫\nirrigate|vt.|灌溉\nirrigation|n.|灌溉\nisland|n.|岛\nit|pron.|它\nItalian|a.|意大利(人)的；意大利语的 n. 意大利人；意大利语\nItaly||* n. 意大利\nits|pron.|它的\nitself|pron.|它自己\njacket|n.|短上衣，夹克衫\njam|n.|果酱；阻塞\nJanuary|n.|1月\nJapan||* n. 日本\nJapanese|a.|日本的，日本人的，日语的 n. 日本人，日语\njar|n.|罐子；坛子\njaw|n.|下巴\njazz|n.|爵士音乐，爵士舞曲\njeans|n.|牛仔裤\njeep|n.|吉普车\njet|n.|喷气式飞机；喷射（器）\njewel|n.|宝石\njewelry|n.|（总称）珠宝\njob|n.|（一份）工作\njog|v.|慢跑\njoin|v.|参加,加入;连接;会合\njoke|n.|笑话\njournalist|n.|记者，新闻工作者\njourney|n.|旅行，路程\njoy|n.|欢乐，高兴，乐趣\njudge|n.|裁判；审判员；法官vt. 判断，断定\njudgement|n.|裁判\njuice|n.|汁、液\njuicy|a.|多汁的；水分多的\nJuly|n.|7月\njump|n.|跳跃；跳变 v. 跳跃；惊起；猛扑\nJune|n.|6月\njungle|n.|丛林，密林\njunior|a.|初级的；年少的\njunk|n.|（口语）废品，破烂货\njunk food||没有营养的垃圾食品\njunk mail||塞到邮箱的广告宣传品\njust|ad.|刚才；恰好；不过；仅 a. 公正的\njustice|n.|正义；公正；司法\nkangaroo|n.|大袋鼠\nkeep kept kept|v.|保持；保存；继续不断 vt. 培育，饲养 【一般现在 过去式 过去分词】\nkeeper|n.|（动物园中的）饲养员，看守人\nkettle|n.|(烧水用的)水壶\nkey|n.|钥匙;答案;键;关键\nkeyboard|n.|键盘\nkick|v.|& n. 踢\nkid|n.|小孩\nkill|v.|杀死，弄死\nkilo|n.|千克；千米\nkilogram|n.|千克\nkilometre||e n. 千米（公里）\nkind|n.|种;类 a. 善良,友好的\nkind-hearted|a.|好心的【连字符】\nkindergarten|n.|幼儿园\nkindness|n.|仁慈；善良\nking|n.|国王\nkingdom|n.|王国\nkiss|n.|& vt. 吻，亲吻\nkitchen|n.|厨房\nkite|n.|风筝\nknee|n.|膝盖\nknife||(复 knives) n.小刀;匕首;刀片\nknock|n.|& v. 敲；打；击 \nknow knew known|v.|知道，了解；认识；懂得 【一般现在 过去式 过去分词】\nknowledge|n.|知识，学问\nlab||= laboratory n. 实验室\nlabor|n.|劳动【美】\nlabour|n.|劳动【英】\nlabourer|n.|体力劳动者\nlack|n.|& vt. 缺乏，缺少\nladder||r n. 梯子\nlady|n.|女士，夫人\nlake|n.|湖\nlamb|n.|羔羊\nlame|a.|跛的，瘸的，残废的\nlamp|n.|灯，油灯；光源\nland|n.|陆地,土地v.登岸(陆)降落\nlanguage|n.|语言\nlantern|n.|灯笼；提灯\nlap|n.|(人坐时)膝部.(跑道的)一圈\nlarge|a.|大的；巨大的\nlaser|n.|激光\nlast|a.|最近刚过去;最后的ad.最近刚过去;最后地 n.最后v.持续\nlate|a.|晚的,迟的ad.晚地,迟地\nlately|ad.|最近，不久前\nlater|a.|晚些的，迟些的\nlatest|a.|最近，最新的；最晚的\nlatter|n.|（两者之中的）后者\nlaugh|n.|& v. 笑，大笑；嘲笑\nlaughter|n.|笑； 笑声\nlaundry|n.|洗衣店;要洗的衣服\nlavatory|n.|便所，厕所\nlaw|n.|法律，法令；定律\nlawyer|n.|律师\nlay laid laid|vt.|放，搁 【一般现在 过去式 过去分词】\nlazy|a.|懒惰的\nlead led led|v.|领导，带领 n. 铅 【一般现在 过去式 过去分词】\nleader|n.|领袖，领导人\nleading|a.|最主要的，第一位的\nleaf leaves|n.|（树，菜）叶【单数 复数】\nleague|n.|联盟，社团\nleak|vi.|漏； 渗\nlearn|vt.|学，学习，学会\nlearned|a.|有才华的；博学的\nleast|n.|最少，最少量\nleather|n.|皮革\nleave left left|v.|离开;把…留下，剩下 【一般现在 过去式 过去分词】\nlecture|n.|讲课，演讲\nleft|a.|左边的 ad.向左 n.左,左边\nleft-handed|a.|惯用左手的【连字符】\nleft-wing|n.|左翼的【连字符】\nleftover|a.|剩余,剩下的n.剩饭菜\nleg|n.|腿；腿脚；支柱\nlegal|a.|与法律有关的，法律的\nlemon|n.|柠檬 a. 柠檬色(味)的\nlemonade|n.|柠檬水\nlend lent lent|vt.|借(出),把…借给 【一般现在 过去式 过去分词】\nlength|n.|长，长度，段，节\nless|a.|& ad. 少于,小于（little的比较级）\nlesson|n.|课；功课；教训\nlet|vt.|让\nletter|n.|信；字母\nletter-box|n.|信箱【连字符】\nlevel|n.|水平线，水平\nliberate|vt.|解放，使获自由\nliberation|n.|解放\nliberty|n.|自由\nlibrarian|n.|图书管理员；（西方的）图书馆馆长\nlibrary|n.|图书馆，图书室\nlicense|n.|执照，许可证\nlid|n.|盖子\nlie lay lain|v.|躺;卧;平放;位于n.& vi. 谎言; 说谎 【一般现在 过去式 过去分词】\nlife lives|n.|生命；生涯；生活；人生；生物【单数 复数】\nlifetime|n.|一生，终生\nlift|v.|举起，抬起；（云、烟等）消散 n. （英）电梯\nlight|n.|光，光亮；灯，灯光 vt. 点（火），点燃 a. 明亮的；轻的；浅色的\nlightning|n.|闪电\nlike|prep.|像，跟…一样 vt. 喜欢，喜爱\nlikely|a.|很可能的\nlimit|vt.|限制；减少\nline|n.|绳索，线，排，行，线路 v. 画线于，（使）成行\nlink|v.|连接； 联系\nlion|n.|狮子\nlip|n.|嘴唇\nliquid|n.|& a. 液体；液体的\nlist|n.|一览表，清单\nlisten|vi.|听,仔细听\nliter|n.|升； 公升【美】\nliterary|a.|文学的\nliterature|n.|文学\nlitre|n.|升； 公升【英】\nlitter|v.|乱丢杂物\nlittle less least|a.|小的,少的 ad. 很少地, 稍许 n.没有多少,一点【比较级 最高级】\nlive|vi.|生活;居住;活着 a. 活的,活着的;实况,现场（直播）的\nlively|a.|活泼的;充满生气的\nliving|a.|活着的 n. 生计\nload|n.|担子，货物\nloaf|n.|一个面包\nlocal|a.|当地的；地方的\nlock|n.|锁 vt. 锁，锁上\nlocust|n.|蝗虫\nLondon|n.|伦敦\nlonely|a.|孤独的，寂寞的\nlong|a.|长的，远 ad. 长久\nlook|n.|看，瞧 v. 看，观看 v. link 看起来\nloose|a.|松散的； 宽松的\nlorry|n.|（英）运货汽车，卡车\nlose lost lost|vt.|失去，丢失 【一般现在 过去式 过去分词】\nloss|n.|丧失；损耗\nLost & Found||失物招领处\nlot|n.|许多，好些\nloud|a.|大声的\nloudly|ad.|大声地\nloudspeaker|n.|扬声器，喇叭\nlounge|n.|休息厅；休息室\nlove|n.|& vt. 爱；热爱;很喜欢\nlovely|a.|美好的，可爱的\nlow|a.|& ad. 低；矮\nluck|n.|运气，好运\nlucky|a.|运气好，侥幸\nluggage|n.|(总称)行李\nlunch|n.|午餐，午饭\nlung|n.|肺；肺脏\nmachine|n.|机器\nmad|a.|发疯的；生气的\nmadam|n.|夫人,女士；也作 madame\nmagazine|n.|杂志\nmagic|a.|有魔力的\nmaid|n.|女仆；侍女\nmail|n.|邮政,邮递 v. (美)邮寄\nmailbox|n.|邮筒；邮箱\nmain|a.|主要的\nmainland|n.|大陆\nmajor|a.|较大的；主要的\nmajority|n.|大多数 \nmake made made|vt.|制造,做;使得 n. 样式；制造 【一般现在 过去式 过去分词】\nmale|a.|男（性）的；雄的\nman men|n.|成年男人;人类【单数 复数】\nman-made|a.|人造的，人工的【连字符】\nmanage|v.|管理；设法对付\nmanager|n.|经理\nmankind|n.|人类;（总称）人\nmanner|n.|方式，态度，举止\nmany more most|pron.|许多人（或物）a. 许多的【比较级 最高级】\nmap|n.|地图\nmaple|n.|枫树\nmaple leaves||枫叶\nmarathon|n.|马拉松\nmarble|n.|大理石；玻璃弹子\nmarch|n.|游行，行进\nmark|n.|标记 vt.标明,作记号于\nmarket|n.|市场，集市\nmarriage|n.|结婚，婚姻\nmarried|a.|已婚的\nmarry|v.|（使）成婚，结婚\nmask|n.|口罩；面罩(具)；遮盖物 v. 戴面具；掩饰；伪装\nmass|n.|众多;大量;（复）群众\nmaster|vt.|精通，掌握\nmat|n.|垫子\nmatch|vt.|使相配，使成对 n. 比赛，竞赛 n. 火柴\nmaterial|n.|材料，原料\nmathematics =math / maths|n.|（常作单数用）数学, (英美口语) 数学\nmatter|n.|要紧事，要紧, 事情；问题 vi. 要紧，有重大关系\nmature|a.|成熟的\nmaximum|a.|& n. 最大量(的)； 最大限度(的)\nMay|n.|5月\nmay modal|v.|可以;也许,可能\nmaybe|ad.|可能，大概，也许\nme|pron.|我（宾格）\nmeal|n.|一餐（饭） \nmean meant meant|vt.|意思,意指 【一般现在 过去式 过去分词】\nmeaning|n.|意思，含意\nmeans|n.|方法，手段；财产\nmeanwhile|ad.|同时\nmeasure|v.|量\nmeat|n.|（猪、牛、羊等的）肉\nmedal|n.|奖牌\nmedia|n.|大众传播媒介\nmedical|a.|医学的，医疗的\nmedicine|n.|药\nmedium|n.|媒体,中间的,中等的\nmeet met met|vt.|/ n. 遇见，见到 会；集会 【一般现在 过去式 过去分词】\nmeeting|n.|会,集会,会见,汇合点\nmelon|n.|（甜）瓜；瓜状物\nmelon seed||瓜子\nmember|n.|成员，会员\nmemorial|n.|纪念馆\nmemorize|v.|记忆\nmemory|n.|回忆，记忆\nmend|v.|修理，修补\nmental|a.|精神的；脑力的\nmentally|ad.|精神上；智力上\nmention|n.|提及；记载 vt. 提到，说起；提名表扬\nmenu|n.|菜单\nmerchant|a.|商业的；商人的 n. 商人；生意人\nmerciful|a.|仁慈的；宽大的\nmercy|n.|怜悯\nmerely|ad.|仅仅，只不过\nmerry|a.|高兴的，愉快的\nmess|n.|凌乱\nmessage|n.|消息，音信\nmessy|a.|乱七八糟的\nmetal|n.|金属 a. 金属制成的\nmeter|n.|米，公尺【美】\nmethod|n.|方法，办法\nmetre|n.|米，公尺【英】\nMexican|a.|墨西哥的\nMexico||* n. 墨西哥\nmicrocomputer|n.|微机\nmicroscope|n.|显微镜\nmicrowave|n.|微波\nmid-autumn|n.|中秋【连字符】\nmidday|n.|中午, 正午\nmiddle|n.|中间;当中;中级的\nMiddle East|n.|中东\nmidnight|n.|午夜\nmight|v.|aux. (may的过去式，助动词) 可能，也许，或许\nmild|a.|温和,暖和的,凉爽的\nmile|n.|英里\nmilk|n.|牛奶 vt. 挤奶\nmillimetre|n.|毫米\nmillion|num.|百万 n. 百万个（人或物）\nmillionaire|n.|百万富翁\nmind|n.|思想,想法 v.介意,关心\nmine|n.|矿藏,矿山vt.开采(矿物) pron. 我的\nmineral|n.|矿物质，矿物\nminibus|n.|小型公共汽车\nminimum|a.|最小的\nminiskirt|n.|超短裙\nminister|n.|部长；牧师\nministry|n.|（政府的）部\nminority|n.|少数；少数民族\nminus|prep.|& a.负的，减去的\nminute|n.|分钟;一会儿，瞬间\nmirror|n.|镜子\nmiss|vt.|失去，错过，缺\nMiss.|n.|小姐,女士(称呼未婚妇女)\nmissile||n 导弹\nmist|n.|雾\nmistake mistook mistaken|n.|错误 vt. 弄错 【一般现在 过去式 过去分词】\nmistaken|a.|错误的\nmisunderstand|v.|误会；不理解\nmix|v.|混合，搅拌\nmixture|n.|混合物\nmobile|a.|活动的，可移动的\nmobile phone||手提电话，手机\nmodel|n.|模型,原形,范例,模范\nmodem|n.|调制解调器\nmodern|a.|现代的\nmodest|a.|谦虚的；谦逊的\nMom =Mum|n.|妈妈\nmoment|n.|片刻，瞬间\nmommy = mummy|n.|妈妈（美）\nMonday|n.|星期一\nmoney|n.|钱；货币\nmonitor|n.|（班级内的）班长；纠察生；监视器\nmonkey|n.|猴子\nmonth|n.|月，月份\nmonument|n.|纪念碑，纪念物\nmoon|n.|月球；月光；月状物\nmoon cake|n.|月饼\nmop|n.|/ v. 拖把 拖地\nmoral|a.|道德的 n.寓意,道德启示\nmore|a.|/ ad.另外的；附加的；较多的再；另外；而且；更 n. 更多的量；另外的一些（much或many 的比较级）\nmorning|n.|早晨，上午\nMoscow|n.|莫斯科\nMoslem|n.|伊斯兰教徒,回教徒\nMosquito|n.|蚊子\nmost|a.|& ad.最多 n.大部分,大多数\nmother|n.|母亲\nmotherland|n.|祖国\nmotivation|n.|（做事的）动机\nmotor|n.|发动机，马达\nmotorbike|n.|摩托车\nmotorcycle|n.|摩托车\nmotto|n.|箴言，格言\nmountain|n.|山，山脉\nmountainous|a.|多山的\nmourn|vt.|哀痛； 哀悼\nmouse mice|n.|鼠，耗子；（计算机）鼠标【单数 复数】\nmoustache|n.|小胡子\nmouth|n.|嘴，口\nmouthful|n.|满口，一口\nmove|v.|移动，搬动，搬家\nmovement|n.|运动，活动\nmovie|n.|（口语）电影\nMr.|n.|先生（用于姓名前）\nMrs.|n.|夫人, 太太（称呼已婚妇女）\nMs.|n.|女士(用在婚姻状况不明的女子姓名前)\nmuch more most|a.|许多的，大量的 ad. 非常；更加 n. 许多，大量，非常【比较级 最高级】\nmud|n.|泥, 泥浆\nmuddy|a.|泥泞的\nmultiply|vt.|乘；使相乘\nmurder|vt.|谋杀\nmuseum|n.|博物馆，博物院\nmushroom|n.|蘑菇\nmusic|n.|音乐，乐曲\nmusical|a.|音乐的，爱好音乐的 n. 音乐片\nmusician|n.|音乐家，乐师\nmust modal|v.|必须,应当;必定是\nmustard|n.|芥末，芥子粉\nmutton|n.|羊肉\nmy|pron.|我的\nmyself|pron.|我自己\nnail|n.|钉，钉子\nname|n.|名字,姓名,名称 vt. 命名,名叫\nnarrow|a.|狭窄的\nnation|n.|民族，国家\nnational|a.|国家的,全国性的，民族的\nnationality|n.|国籍\nnationwide|ad.|全国范围内的,全国性的\nnative|a.|本土的，本国的\nnatural|a.|自然的\nnature|n.|自然, 性质，种类\nnavy|n.|海军\nnear|a.|近的 ad. 附近，邻近 prep. 在……附近，靠近\nnearby|a.|附近的\nnearly|ad.|将近，几乎\nneat|a.|整洁的；灵巧的\nnecessary|a.|必需的，必要的\nneck|n.|颈，脖子\nnecklace|n.|项链\nnecktie|n.|领带，领花\nneed|n.|需要,需求aux.& v.需要,必须\nneedle|n.|针\nnegotiate|v.|谈判，协商\nneighbor|n.|邻居，邻人 【美】\nneighbour|n.|邻居，邻人【英】\nneighbourhood|n.|四邻；邻近地区 (美neighborhood)\nneither|a.|（两者）都不;也不\nnephew|n.|侄子，外甥\nnervous|a.|紧张不安的\nnest|n.|巢；窝\nnet|n.|网\nnetwork|n.|网络，网状系统\nnever|ad.|决不，从来没有\nnew|a.|新的；新鲜的\nNew York|n.|纽约\nNew Zealand||* n. 新西兰\nNew Zealander|n.|新西兰人\nnews|n.|新闻，消息\nnewspaper|n.|报纸\nnext|a.|最近的，紧挨着的，隔壁的；下一次 ad. 随后，然后，下一步 n. 下一个人（东西）\nnice|a.|令人愉快;好的漂亮的\nniece|n.|侄女，甥女\nnight|n.|夜；夜间\nnight-club|n.|夜总会【连字符】\nnine|num.|九\nnineteen|num.|十九\nninety|num.|九十\nninth|num.|第九\nno|ad.|不,不是 a.没有,无,不\nnoble|a.|高贵的，贵族的\nnobody|n.|渺小人物 pron. 没有人，谁也不\nnod|vi.|点头\nnoise|n.|声音，噪声，喧闹声\nnoisily|ad.|喧闹地\nnoisy|a.|喧闹的，嘈杂的\nnon-stop|a.|& ad.不停的,不断地【连字符】\nnon-violent|a.|非暴力的【连字符】\nnone|pron.|无任何东西, 无一人\nnoodle|n.|面条\nnoon|n.|中午，正午\nnor|conj.|也不\nnormal|n.|& a. 正常的（状态）\nnorth|a.|北的;朝北的;从北来的 ad.向（在,从）北方 n.北;北方;北部\nnortheast|n.|东北（部）\nnorthern|a.|北方的，北部的\nnorthwards|ad.|向北\nnorthwest|n.|西北\nnose|n.|鼻\nnot|ad.|不，没\nnote|n.|便条，笔记，注释；钞票，纸币；音符，音调 vt. 记下，记录；注意，留意\nnotebook|n.|笔记簿\nnothing|n.|没有东西,没有什么 adv.一点也不；并不\nnotice|n.|布告，通告；注意 vt. 注意，注意到\nnovel|n.|（长篇）小说\nnovelist|n.|小说家\nNovember|n.|11月\nnow|ad.|现在\nnowadays|ad.|当今，现在\nnowhere|ad.|任何地方都不,无处\nnuclear|a.|原子核的，原子能的，核动力的\nnumb|a.|麻木的，失去知觉的，迟钝的\nnumber|n.|数字;号码\nnurse|n.|护士；保育员\nnursery|n.|托儿所\nnursing|n.|(职业性的）保育,护理\nnut|n.|坚果,果仁(胡桃,栗子等)\nnutrition|n.|营养，滋养\nnylon|n.|尼龙\no'clock|n.|点钟\nobey|v.|服从，顺从，听从\nobject|n.|物，物体；宾语\nobserve|v.|观察，监视，观测\nobtain|vt.|获得；得到\nobvious|a.|显然\noccupation|n.|职业，工作\noccur|vi.|发生\nocean|n.|海洋\nOceania|n.|大洋洲\nOctober|n.|10月\nof|prep.|(表所属,数量,) ….的\noff|prep.|离开,脱离,（走）开\noffence|n.|违法行为，犯罪\noffer|n.|& vt. 提供；建议\noffice|n.|办公室\nofficer|n.|军官;公务员,官员；警察，警官\nofficial|n.|（公司、团体或政府）官员 ,高级职员 a.官方,政府的\noffshore|a.|近海的\noften|ad.|经常，常常\noh|int.|哦！啊！\noil|n.|油\noilfield|n.|油田\nOK|ad.|（口语）好,对,不错\nold|a.|老的，旧的\nOlympic|a.|& n. 奥林匹克\nOlympic Games|n.|奥运会\nomelette|n.|煎蛋卷；煎蛋饼\non|prep.|在…上（时），关于 ad. （穿，放…）上；接通；进行下 去；（电灯）开\nonce|n.|& ad. 一次,一度,从前 conj. 一旦\none|pron.|一（个，只…）(pl. ones) num. 一\noneself|pron.|自己；自身\nonion|n.|洋葱；洋葱头\nonly|a.|惟一的，仅有的 ad. 仅仅，只，才\nonto|prep.|到…的上面\nopen|a.|开着的,开的 vt.开,打开\nopener|n.|开具，启子\nopening|n.|开放，口子\nopera|n.|歌剧\nopera house|n.|歌剧院,艺术剧院\noperate|v.|做手术，运转；实施，负责, 经营，管理\noperation|n.|手术，操作\noperator|n.|接线员\nopinion|n.|看法，见解\noppose|vt.|反对；反抗\nopposite|n.|相反，对面 a. 相反的，对面的\noptimistic|a.|乐观的\noptional|a.|可选择的，选修的\nor|conj.|或；就是；否则\noral|a.|口述的，口头上的\norange|n.|橘子，橙子，橘汁 a. 橘色的，橙色的\norbit|n.|（天体等的）运行轨道\norder|n.|顺序\nordinary|a.|普通的，平常的\norgan|n.|（人，动物）器官\norganise|vt.|组织【英】\norganiser|n.|组织者\norganization|n.|组织，机构\norganize|vt.|组织【美】\norigin|n.|起源，由来\nother|pron.|别人，别的东西 a. 别的,另外的\notherwise|ad.|要不然,否则,另样\nOttawa|n.|渥太华\nouch||int（突然受痛时叫声）哎哟\nought|v.|& aux.应该，应当\nour|pron.|我们的\nours|pron.|我们的\nourselves|pron.|我们自己\nout|ad.|出外;在外,向外;熄\noutcome|n.|结果，效果\noutdoors|ad.|在户外, 在野外\nouter|a.|外部的，外面的\noutgoing|a.|爱交际的,外向的\nouting|n.|郊游，远足\noutline|n.|概述，略述\noutput|n.|产量，输出量\noutside|n.|外面 ad. 在外面；向外面 prep. 在…外面\noutspoken|a.|直率，坦诚\noutstanding|a.|优秀的，杰出的\noutward|ad.|向外的，外出的\noval|n.|& adj.椭圆；椭圆形的\nover|prep.|在…上方,越过,遍及 ad. 翻倒,遍布,越过,结束\novercoat|n.|大衣\novercome|v.|克服，解决\noverhead|a.|在头顶上;架空的\noverlook|v.|忽略,不予理会\noverweight|a.|太胖的,超重的\nowe|vt.|欠（债等）\nown|a.|自己的 v. 拥有,所有\nowner|n.|物主，所有人\nownership|n.|所有制\nox oxen|n.|牛；公牛【单数 复数】\noxygen|n.|氧；氧气\nP.C.||个人电脑(缩) =personal computer\nP.E.||体育(缩) =physical education\np.m.|n.|下午,午后\npace|n.|步子；节奏\nPacific|a.|太平洋的\npack|n.|包,捆;（猎犬、野兽的）一群 v.(为运输或储存而)打包\npackage|n.|（尤指包装好或密封的容器）一包，一袋，一盒\npacket|n.|小包裹，袋\npaddle|n.|桨状物，蹼\npage|n.|页，页码\npain|n.|疼痛，疼\npainful|a.|使痛的，使痛苦的\npaint|n.|油漆 vt.油漆,粉刷,绘画\npainter|n.|绘画者,（油）画家\npainting|n.|油画，水彩画\npair|n.|一双，一对\npalace|n.|宫，宫殿\npale|a.|苍白的，灰白的\npan|n.|平底锅\npancake|n.|薄煎饼\npanda|n.|熊猫\npanic|a.|/ v.惊慌,恐慌,惶恐不安\npaper|n.|纸；报纸\npaperwork|n.|日常文书工作\nparagraph|n.|（文章的）段落\nparallel|n.|极其相似的人,纬线\nparcel|n.|包裹\npardon|n.|原谅,宽恕,对不起\nparent|n.|父(母)，双亲\nParis|n.|巴黎\npark|n.|公园\nparking|n.|停车\nparrot|n.|鹦鹉\npart|n.|部分；成分；角色；部件；零件 a. 局部的；部分的 v. 分离；分开；分割\npart-time|a.|& ad. 兼职的； 部分时间的（地）【连字符】\nparticipate|v.|参加，参与\nparticular|a.|特殊的，个别的\npartly|ad.|部分地,在一定程度上\npartner|n.|搭档，合作者\nparty|n.|聚会，晚会；党派\npass|vt.|传，递；经过；通过\npassage|n.|（文章等的）一节，一段；通道；走廊\npassenger|n.|乘客，旅客\npasser-by|n.|过客，过路人\npassive|a.|被动的\npassport|n.|护照\npast|ad.|过 n.过去，昔日，往事 prep. 过…，走过某处\npatent|n.|专利权，专利证书\npath|n.|小道，小径\npatience|n.|容忍；耐心\npatient|n.|病人\npattern|n.|式样\npause|n.|& vi. 中止，暂停；停止\npay||(paid, paid) v. 付钱，给…报酬 n. 工资\npea|n.|豌豆\npeace|n.|和平\npeaceful|a.|和平的，安宁的\npeach|n.|桃子\npear|n.|梨子，梨树\npeasant|n.|农民；佃农\npedestrian|n.|步行者，行人\npen|n.|钢笔，笔\npen-friend|n.|笔友【连字符】\npencil|n.|铅笔\npencil-box|n.|铅笔盒【连字符】\npencil-sharpener||转笔刀【连字符】\npenny||(英复pence) n. （英）便士；美分\npension|n.|养老金\npeople|n.|人，人们；人民\npepper|n.|胡椒粉\nper|prep.|每，每一\npercent|n.|百分之……\npercentage|n.|百分率\nperfect|a.|完美的，极好的\nperform|v.|表演，履行；行动\nperformance|n.|演出，表演\nperformer|n.|表演者，执行者\nperfume|n.|香水\nperhaps|ad.|可能，或\nperiod|n.|时期，时代\npermanent|a.|永久的，永恒的\npermission|n.|允许,许可,同意\npermit|vt.|许可,允许;执照 n.许可证\nperson|n.|人\npersonal|a.|个人的，私人的\npersonally|ad.|就自己而言\npersonnel|n.|全体人员，职员\npersuade|vt.|说服，劝说\npest|n.|害虫\npet|n.|宠物，爱畜\npetrol|n.|石油\nphenomenon|n.|现象\nphone = telephone|v.|打电话 n. 电话，电话机\nphone-booth|n.|公用电话间【连字符】\nphoto =photograph|n.|照片\nphotograph|n.|照片\nphotographer|n.|摄影师\nphrase|n.|短语；习惯用语\nphysical|a.|身体的；物理的\nphysician|n.|(有行医执照的)医生\nphysicist|n.|物理学家\nphysics|n.|物理（学）\npianist|n.|钢琴家\npiano|n.|钢琴\npick|v.|拾起，采集；挑选\npicnic|n.|& v. 野餐\npicture|n.|图片，画片，照片\npie|n.|甜馅饼\npiece|n.|一块（片，张，件…）\npig|n.|猪\npile|n.|堆\npill|n.|药丸，药片\npillow|n.|枕头\npilot|n.|飞行员\npin|n.|别针 v. 别住, 钉住\npine|n.|松树\npineapple|n.|菠萝\nping-pong|n.|乒乓球【连字符】\npink|a.|粉红色的\npint|n.|（液量单位）品脱\npioneer|n.|先锋，开拓者\npipe|n.|管子，输送管\npity|n.|怜悯，同情\nplace|n.|地方，处所 v. 放置，安置，安排\nplain|a.|家常的； 普通的\nplan|n.|& v. 计划，打算\nplane|n.|飞机\nplanet|n.|行星\nplant|vt.|种植，播种 n. 植物\nplastic|a.|塑料的\nplate|n.|板；片；牌；盘子；盆子\nplatform|n.|讲台,(车站的)月台\nplay|v.|玩；打（球）；游戏；播放 n. 玩耍，戏剧\nplayer|n.|比赛者，选手\nplayground|n.|操场，运动场\nplaymate|n.|玩伴\nplayroom|n.|游戏室\npleasant|a.|令人愉快的，舒适的\nplease|v.|请,使人高兴,使人满意\npleased|a.|高兴的\npleasure|n.|高兴，愉快\nplenty|n.|充足，大量\nplot|v.|/ n. 故事情节，密谋\nplug|n.|塞子 vt.（用塞子）把…塞住\nplus|prep.|加，加上\npocket|n.|（衣服的）口袋\npoem|n.|诗\npoet|n.|诗人\npoint|v.|指，指向 n. 点；分数\npoison|n.|毒药\npoisonous|a.|有毒的，致命的\npole|n.|杆，电线杆；\npolice|n.|警察，警务人员\npoliceman|n.|警察,巡警policewoman ( -women) n.女警察\npolicy|n.|政策，方针，原则\npolish|v.|擦亮 n.擦光剂,亮光剂\npolite|a.|有礼貌的,有教养的\npolitical|a.|政治的\npolitician|n.|政治家\npolitics|n.|政治\npollute|vt.|污染\npollution|n.|污染\npond|n.|池塘\npool|n.|水塘，水池\npoor|a.|贫穷；可怜；不好的,差的\npop = popular|a.|(口语) （音乐、艺术等）大众的，通俗的\npopcorn|n.|爆米花\npopular|a.|流行,大众,受欢迎的\npopulation|n.|人口，人数\npork|n.|猪肉\nporridge|n.|稀饭，粥\nport|n.|港口，码头\nportable|a.|手提的，便携式的\nporter|n.|（火车站或旅馆处的）搬运工\nposition|n.|位置\npossess|vt.|占有；拥有\npossession|n.|所有，拥有；财产，所有物\npossibility|vn.|可能，可能性\npossible|a.|可能的\npossibly|adv.|可能地，也许\npost|n.|邮政，邮寄，邮件 v. 投寄； 邮寄\npostage|n.|邮费\npostbox|n.|邮箱\npostcard|n.|明信片\npostcode|n.|（英）邮政编码\nposter|n.|(贴在公共场所的大型)招贴；广告(画)\npostman|n.|邮递员\npostpone|vt.|推迟，延期\npot|n.|锅，壶，瓶，罐\npotato|n.|土豆，马铃薯\npotential|a.|潜在的，可能的\npound|n.|磅；英镑\npour|vi.|倾泻，不断流出\npowder|n.|粉，粉末\npower|n.|力，动力，电力\npowerful|a.|效力大的，强有力的，强大的\npractical|a.|实际的，适用的\npractice|n.|练习\nprairie|n.|大草原\npraise||n.& vt.赞扬，表扬\npray|v.|祈祷；祈求\nprayer|n.|祈祷\nprecious|a.|宝贵的, 珍贵的\nprecise|a.|准确,精确的,确切的\npredict|v.|预言，预告，预报\nprefer|vt.|宁愿（选择）,更喜欢\npreference|n.|选择，趋向\npregnant|a.|怀孕的\nprejudice|n.|偏见，成见\npremier|n.|首相，总理\npreparation|n.|准备\nprepare|vt.|准备,预备,调制,配制\nprescription|n.|处方，药方\npresent|a.|出现的，出席的 n. 礼物，赠品 vt. 呈奉，奉送\npresentation|n.|演示，演出\npreserve|v.|保护，保留，保存\npresident|n.|总统；主席\npress|vt.|压,按 n.新闻界,出版社\npressure|n.|压迫,压力,压强\npretend|vi.|假装，装作\npretty|a.|漂亮的，俊俏的\nprevent|vt.|防止, 预防\npreview|vt.|预习;试演;预展\nprice|n.|价格，价钱\npride|n.|自豪，骄傲\nprimary|a.|初等的；初级的\nprimary school||小学\nprimitive|a.|原始的，远古的\nprinciple|n.|道德原则，法则\nprint|vt.|印刷\nprinter|n.|打印机\nprinting|n.|印刷，印刷术\nprison|n.|监狱\nprisoner|n.|囚犯\nprivate|a.|私人的\nprivilege||特权，特殊待遇\nprize|n.|奖赏，奖品\nprobable|a.|很可能,很有希望的\nprobably|ad.|很可能，大概\nproblem|n.|问题，难题\nprocedure|n.|程序,手续,待遇\nprocess|n.|/ v. 过程,加工,处理\nproduce|vt.|生产；制造\nproduct|n.|产品，制品\nproduction|n.|生产；制造\nprofession|n.|（需要有高等教育学位的）职业（如医生或律师）\nprofessor|n.|教授\nprofit|n.|利润，收益\nprogramme|n.|节目；项目 (美program)\nprogress|n.|进步,上进vi.进展,进行\nprohibit|v.|禁止\nproject|n.|工程\npromise|n.|& vi. 答应，允诺\npromote|v.|促进,推动,促销,晋升\npronounce|vt.|发音\npronunciation|n.|发音\nproper|a.|恰当的，合适的\nproperly|ad.|适当地\nprotect|vt.|保护\nprotection|n.|保护\nproud|a.|自豪的；骄傲的\nprove|vt.|证明\nprovide|vt.|提供\nprovince|n.|省\npsychology|n.|心理学\npub|n.|酒店，酒吧\npublic|a.|公共,公众的 n. 公众\npublicly|ad.|当众；公开地\npublish|t.|出版，发行\npull||拉，拖 n. 拉力，引力\npulse|n.|脉搏，（光、能量、波等的）脉动，搏动\npump|t.|用泵抽水\npunctual|a.|准时的\npunctuate|v.|加标点\npunctuation|n.|标点符号\npunish|v.|惩罚，处罚\npunishment|n.|惩罚\npupil|n.|（小）学生\npurchase|v.|购买，采购\npure|a.|纯的, 不掺杂的\npurple|n.|/ a. 紫色\npurpose|n.|目的，意图\npurse|n.|钱包\npush|n.|& v. 推\nput|vt.|放，摆\npuzzle|n.|难题,（字、画）谜\npuzzled|a.|迷惑的，困惑的\npyramid|n.|角锥形，金字塔\nquake|n.|& v. 震动，颤抖\nqualification|n.|资格，学历\nquality|n.|质量，性质\nquantity|n.|量，数\nquarrel|vi.|争吵，吵架\nquarter|n.|四分之一，一刻钟\nqueen|n.|皇后，女王\nquestion|vt.|询问 n. 问题\nquestionnaire|n.|调查表，问卷\nqueue|n.|行列，长队\nquick|a.|快；敏捷的；急剧的 ad. 快地；敏捷地；急剧地\nquiet|a.|安静的；寂静的\nquilt|n.|被子；被状物\nquit|v.|离任，离校，戒掉\nquite|ad.|完全，十分\nquiz|n.|测验，小型考试\nrabbit|n.|兔，家兔\nrace|n.|种族，民族 v. （速度）竞赛，比赛 n. 赛跑，竞赛\nracial|a.|种族的\nradiation|n.|放射，放射物\nradio|n.|无线电，收音机\nradioactive|a.|放射性的\nradium|n.|镭\nrag|n.|破布，抹布\nrail|n.|铁路\nrailway|n.|铁路；铁道\nrain|n.|雨，雨水 vi. 下雨\nrainbow|n.|虹，彩虹\nraincoat|n.|雨衣\nrainfall|n.|一场雨； 降雨量\nrainy|a.|下雨的；多雨的\nraise|vt.|使升高； 饲养\nrandom|a.|随意,未经事先考虑的\nrange|n.|/ v. 变化，变动，排序\nrank|n.|职衔，军衔\nrapid|a.|快的，迅速的\nrare|a.|罕见的，稀有的\nrat|n.|老鼠\nrate|n.|/ v. 率，评估，评价\nrather|ad.|相当，宁可\nraw|a.|生的,未煮过的,未加工的\nraw material||原料\nray|n.|光辉，光线\nrazor|n.|剃须刀\nreach|v.|到达，伸手(脚)够到\nreact|v.|回应，过敏，起物理，化学反应\nread|v.|读；朗读\nreading|n.|阅读；朗读\nready|a.|准备好的\nreal|a.|真实的，确实的\nrealise|vt.|认识到,实现【英】\nreality|n.|现实\nrealize|vt.|认识到,实现 【美】\nreally|adv.|真正地；到底；确实\nreason|vi.|评理,劝说n.理由,原因\nreasonable|a.|合乎情理的\nrebuild|vt.|重建\nreceipt|n.|收据\nreceive|v.|收到，得到\nreceiver|n.|电话听筒\nrecent|a.|近来的，最近的\nreception|n.|接待\nreceptionist|n.|接待员\nrecipe|n.|烹饪法，食谱\nrecite|v.|背诵\nrecognise|vt.|认出【英】\nrecognize|vt.|认出【美】\nrecommend|v.|推荐\nrecord|n.|记录；唱片\nrecord holder||记录保持者\nrecorder|n.|录音机\nrecover|vi.|痊愈；恢复\nrecreation|n.|娱乐，消遣\nrectangle|n.|& a.长方形,长方形的\nrecycle|vt.|回收；再循环\nred|n.|红色 a.红色的\nredirect|vt.|使改变，使转移\nreduce|vt.|减少，缩减\nrefer|vi.|谈到,提到,涉及,有关\nreferee|n.|裁判，仲裁，调解员\nreference|n.|提到,涉及,谈及,查询\nreflect|v.|反映，反射\nreform|v.|/ n. 改革，改进，改良\nrefresh|v.|使恢复精力，提醒\nrefreshments|n.|点心，便餐；(会议后的)简单茶点招待\nrefrigerator|n.|冰箱\nrefusal|n.|拒绝\nrefuse|vi.|拒绝，不愿\nregard|v.|把……看作\nregardless|a.|不顾，不加理会\nregards|n.|问候，致意\nregister|n.|登记簿，花名册，注册员 v. 登记，注册\nregret|n.|/ vt.可惜,遗憾;痛惜;哀悼\nregular|a.|规则的，经常\nregulation|n.|规则，规章\nreject|v.|拒绝\nrelate|vi.|有关； 涉及\nrelation|n.|关系； 亲属\nrelationship|n.|关系\nrelative|n.|亲属，亲戚\nrelax|v.|（使）放松，轻松\nrelay|n.|接力，接替人，中转 v. 接替，补充；转运\nrelevant|a.|紧密相关,有意义的\nreliable|a.|可信赖的，可依靠的\nrelief|n.|轻松,解脱,缓和,救济\nreligion|n.|宗教\nreligious|a.|宗教的\nrely|v.|依赖，依靠\nremain|vt.|余下,留下vi.保持,仍是\nremark|n.|陈述；话；议论\nremember|v.|记得，想起\nremind|vt.|提醒，使记起\nremote|a.|偏远的，偏僻的\nremove|vt.|移动，拿走，脱掉（衣服等）\nrent|n.|& v. 租金\nrepair|n.|& vt. 修理；修补\nrepairs|n.|修理工作\nrepeat|vt.|重说，重做\nreplace|vt.|取代\nreply|n.|回答，答复\nreport|n.|& v. 报道，报告\nreporter|n.|记者，新闻通讯员\nrepresent|vt.|代表\nrepresentative|n.|代表,典型人物\nrepublic|n.|共和国\nreputation|n.|名声，名誉\nrequest|n.|请求，要求的事物\nrequire|vt.|需求；要求\nrequirement|n.|需要； 要求； 必要的条件\nrescue|vt.|营救，援救\nresearch|n.|研究，调查\nresemble|v.|（不用进行时）像，看起来像\nreservation|n.|预定\nreserve|n.|& v. 储备；预定\nresign|v.|辞职\nresist|v.|抵抗；挡开\nrespect|vt.|& n. 尊敬，尊重\nrespond|v.|回答,回应,作出反应\nresponsibility|n.|责任，负责\nrest|n.|休息；剩余的部分，其余的人（物） vi. 休息，歇息\nrestaurant|n.|饭馆, 饭店\nrestrict|v.|限制\nrestriction|n.|限制，约束\nresult|n.|结果，效果\nretell|vt.|重讲，重复，复述\nretire|v.|退休\nreturn|v.|归还\nreuse|vt.|重新使用；循环使用\nreview|vt.|重新调查； 回顾； 复习 n. 复查；复习；评论\nreviewer|n.|评论者；书评家\nrevision|n.|复习，温习\nrevolution|n.|革命，变革\nreward|n.|奖赏\nrewind|v.|回转（磁带等）\nrewrite|vt.|重写\nrhyme|n.|/ v. 押韵\nrice|n.|稻米；米饭\nrich|a.|富裕的，有钱的\nrid|vt.|使摆脱\nriddle|n.|谜(语)\nride rode ridden|v.|骑（马、自行车）；乘车 n. 乘车旅行 【一般现在 过去式 过去分词】\nridiculous|a.|荒谬的，愚蠢的\nright|n.|权利 a.对,正确的 ad. 正确地,恰恰,完全地 a. 右,右边的\nright-handed|a.|惯用右手的【连字符】\nright-wing|n.|右翼【连字符】\nrigid|a.|死板的,僵硬的,固执的\nring rang rung|v.|（钟、铃等）响；打电话 n. 电话，铃声 n. 环形物（如环、圈、戒指等） 【一般现在 过去式 过去分词】\nring-road|n.|环形公路【连字符】\nripe|a.|成熟的，熟的\nripen|v.|成熟\nrise rose risen|vi.|上升，上涨 【一般现在 过去式 过去分词】\nrisk|n.|/ v. 危险，风险，冒险\nriver|n.|江；河；水道；巨流\nroad|n.|路，道路\nroast|v.|烤（肉）\nrob|v.|抢夺，抢劫\nrobot|n.|机器人\nrock|n.|岩石,大石头vt. 摇,摇晃\nrocket|n.|火箭\nrole|n.|角色\nroll|v.|滚动, 打滚 n. 面包圈，小圆面包；卷状物\nroller|n.|滚筒； 辊\nroller skating||滑旱冰\nroof|n.|屋顶，顶部\nroom|n.|房间,室;空间;地方\nrooster|n.|(美)公鸡\nroot|n.|根，根源，起源\nrope|n.|绳，索\nrose|n.|玫瑰花\nrot|vi.|烂； 腐败\nrough|a.|粗糙的，粗略的\nround|ad.|转过来 prep. 环绕一周，围着 a.圆的；球形的\nroundabout|a.|& n. 绕道的，不直接的；转盘路\nroutine|n.|常规,正常顺序,无聊\nrow|n.|（一）排,（一）行 v.划船\nroyal|a.|皇家的，王室的，国王的，女王的\nrubber|n.|橡胶； 合成橡胶\nrubbish|n.|垃圾； 废物\nrude|a.|无理的, 粗鲁的\nrugby|n.|（英）橄榄球\nruin|vt.|（使）毁坏；（使） 毁灭 n. (复) 废墟；遗迹\nrule|n.|规则,规定 vt.统治,支配\nruler|n.|统治者；直尺\nrun ran run|vi.|跑，奔跑；（颜色）褪色 【一般现在 过去式 过去分词】\nrunner|n.|赛跑者；操作者；滑行装置\nrunning|n.|跑步\nrush|vi.|冲，奔跑\nRussia||* n. 俄罗斯，俄国\nRussian|a.|俄国人的，俄语的 n. 俄国人，俄语\nsacred|a.|害怕，恐惧，担心\nsacrifice|vt.|牺牲\nsad|a.|（使人）悲伤的\nsadness|n.|悲哀，忧伤\nsafe|a.|安全的 n. 保险柜\nsafety|n.|安全，保险\nsail|n.|航行 v. 航行，开航\nsailing|n.|航海\nsailor|n.|水手，海员\nsalad|n.|色拉（西餐中的一种菜）\nsalary|n.|薪金，薪水\nsale|n.|卖，出售\nsalesgirl|n.|女售货员\nsalesman|n.|男售货员\nsaleswoman|n.|女售货员\nsalt|n.|盐\nsalty|a.|盐的，咸的，含盐的\nsalute|v.|& n. 敬礼\nsame|n.|同样的事a同样的,同一\nsand|n.|沙，沙子\nsandwich|n.|三明治（夹心面包片）\nsatellite|n.|卫星\nsatisfaction|n.|满意\nsatisfy|vt.|满足，使满意\nSaturday|n.|星期六\nsauce|n.|酱汁； 调味汁\nsaucer|n.|茶碟，茶托，小圆盘\nsausage|n.|香肠，腊肠\nsavage|n.|野蛮人，未开化的人\nsave|vt.|救，挽救，节省\nsay said said|vt.|说，讲 【一般现在 过去式 过去分词】\nsaying|n.|说，俗话，谚语\nscan|v.|略读，浏览，扫描\nscar|n.|伤疤，伤痕\nscare|v.|使害怕，使恐惧\nscarf|n.|领巾，围巾\nscene|n.|（戏剧、电影等的）一场，场景，布景\nscenery|n.|风景，景色，风光\nsceptical|a.|怀疑的\nschedule|n.|工作计划，日程安排v. 安排时间，预定\nscholar|n.|学者\nscholarship|n.|奖学金\nschool|n.|学校\nschool-leaver|n.|(英)学校毕业生【连字符】\nschoolbag|n.|书包\nschoolmate|n.|同校同学\nscience|n.|科学，自然科学\nscientific|a.|科学的\nscientist|n.|科学家\nscissors|n.|剪刀，剪子\nscold|vt.|责骂\nscore|n.|& v. 得分，分数\nscores|n.|许多，很多\nScotland||* n. 苏格兰\nScottish|a.|苏格兰（人）的 n. 苏格兰人\nScratch|v.|/ n. 划破，划痕，划伤\nscream|n.|尖叫\nscreen|n.|幕，荧光屏\nsculpture|n.|雕塑（术），雕刻（术），雕刻作品，雕像\nsea|n.|海，海洋\nseagull|n.|海鸥\nseal|n.|海豹\nseaman|n.|水手； 海员\nsearch|n.|& v. 搜寻，搜查\nseashell|n.|海贝\nseaside|n.|海滨\nseason|n.|季；季节\nseat|n.|座位，座\nseaweed|n.|海草,海藻,海带\nsecond|n.|秒 num.第二a.第二的\nsecondhand|n.|二手货; 旧货\nsecret|n.|秘密，内情\nsecretary|n.|秘书；书记\nsection|n.|段，部分，部门\nsecure|a.|安心的,有把握的,牢靠的\nsecurity|n.|安全，平安\nsee saw seen|vt.|看见，看到；领会；拜会 【一般现在 过去式 过去分词】\nsee-saw|n.|跷跷板（游戏）【连字符】\nseed|n.|种子\nseek sought sought|vt.|试图;探寻 【一般现在 过去式 过去分词】\nseem|v.|似乎，好像\nseize|vt.|抓住(时机等)\nseldom|ad.|很少，不常\nselect|vt.|选择，挑选，选拔\nself|n.|自己，自我，自身\nself-service|n.|自助,自我服务的\nselfish|a.|自私的\nsell sold sold|v.|卖，售 【一般现在 过去式 过去分词】\nsemicircle|n.|半圆\nsend sent sent|v.|打发，派遣；送，邮寄 【一般现在 过去式 过去分词】\nsenior|a.|年长的,资深的,高年级的 n. 上级，长辈，高年级生\nsense|n.|感觉，意识\nsensitive|a.|体贴的,善解人意的\nsentence|n.|句子\nseparate|v.|使分开，使分离a. 单独的，分开的\nseparately|ad.|单独地，各自地\nseparation|n.|分离，隔离\nSeptember|n.|9月\nserious|a.|严肃的,严重的,认真的\nservant|n.|仆人，佣人\nserve|vt.|招待（顾客等）,服务\nservice|n.|服务\nservice-charge|n.|服务费,小费【连字符】\nsession|n.|一场,一节,一段时间\nset set set|vt.|释放，安置 n. 装备，设备 【一般现在 过去式 过去分词】\nsettle|vi.|安家，定居\nsettlement|n.|新拓居地；（美）部落，村落\nsettler|n.|移居者，开拓者\nseven|num.|七\nseventeen|num.|十七\nseventh|num.|第七\nseventy|num.|七十\nseveral|pron.|几个,数个 a.若干\nsevere|a.|极为恶劣,十分严重的\nsew|vi.|缝, 缝制；缝补；缝纫\nsex|n.|性，性别\nshabby|a.|破旧,破烂,衣衫褴褛的\nshade|n.|阴凉处，树荫处\nshadow|n.|影子, 阴影\nshake shook shaken|v.|（使）动摇，震动 【一般现在 过去式 过去分词】\nshall should|v.|aux. （表示将来）将要，会；……好吗 【一般现在 过去式 过去分词】\nshallow|a.|浅的,不深的,肤浅的\nshame|n.|遗憾的事；羞愧\nShanghai|n.|上海\nshape|n.|形状，外形 v. 使成型，制造，塑造\nshare|vt.|分享，共同使用\nshark|n.|鲨鱼\nsharp|a.|锋利的，尖的\nsharpen|v.|（使）变锐利，削尖\nsharpener|n.|削尖用的器具\nshave|v.|刮（脸，胡子）\nshaver|n.|电动剃须刀\nshe|pron.|她\nsheep|n.|（绵）羊；羊皮；驯服者\nsheet|n.|成幅的薄片，薄板\nshelf shelves|n.|架子；搁板；格层；礁；陆架【单数 复数】\nshelter|n.|掩蔽；隐蔽处\nshine|n.|光泽；光彩；阳光；晴天；光(亮)\nship|n.|船，轮船 vi. 用船装运\nshirt|vn.|男衬衫\nshock|vt.|使震惊\nshoe|n.|鞋\nshoot||(shot, shot) vt. 射击，射中，发射 n. 嫩枝；苗；芽\nshooting|n.|射击\nshop|vi.|买东西 n. 商店,车间\nshop assistant||(英) 售货员\nshopkeeper|n.|店主，零售商人\nshopping|n.|买东西\nshore|n.|滨，岸\nshort|a.|短的；矮的\nshortcoming|n.|缺点，短处\nshortly|ad.|不久\nshorts|n.|短裤；运动短裤\nshortwave|n.|短波\nshould|v.|mod. 应当，应该，会 v. aux.会,应该（shall的过去时态）\nshoulder|n.|肩膀,(道路的)路肩\nshout|n.|& v. 喊，高声呼喊\nshow|n.|展示,展览（会）;演出show\nshower|n.|阵雨；淋浴\nshrink|v.|缩小，收缩，减少\nshut|v.|/ n. 关上，封闭；禁闭；\nshuttle|vn.|合拢 （往返与两个定点之间的）（火车汽车飞机）班车/机\nshy|a.|害羞的\nsick|a.|有病的,患病的\nsickness|n.|疾病,（想）呕吐\nside|n.|边，旁边，面，侧面\nsideway|n.|人行道 n. 岔路，旁路\nsideways|ad.|斜向一边的\nsigh|vi.|叹息；叹气\nsight|n.|情景，风景；视力\nsightseeing|n.|游览，观光\nsign|n.|符号，标记\nsignal|n.|信号，暗号\nsignature|n.|签名\nsignificance|n.|重要性，意义\nsilence|n.|安静，沉默\nsilent|a.|无声的，无对话的\nsilk|n.|（蚕）丝，丝织品\nsilly|a.|傻的，愚蠢的\nsilver|n.|银\nsimilar|a.|相似的，像\nsimple|a.|简单的，简易的\nsimple-minded|a.|纯朴,头脑简单【连字符】\nsimplify|v.|使简化，使简易\nsimply|ad.|简单地,(加强语气)的确\nsince|ad.|从那时以来 conj. 从…以来，…以后，由于 prep. 从…以来\nsincerely|ad.|真诚地\nsing sang sung|v.|唱，唱歌 【一般现在 过去式 过去分词】\nsinger|n.|歌唱家，歌手\nsingle|a.|单一的，单个的\nsink|n.|洗涤槽；污水槽\nsink sank sunk|vi.|下沉；消沉 【一般现在 过去式 过去分词】\nsir|n.|先生；阁下\nsister|n.|姐；妹\nsister-in-law|n.|嫂，弟媳\nsit sat sat|vi.|坐 【一般现在 过去式 过去分词】\nsituation|n.|形势，情况\nsix|num.|六\nsixteen|num.|十六\nsixteenth|num.|第十六\nsixth|num.|第六\nsixty|num.|六十\nsize|n.|尺寸，大小\nskate|vi.|溜冰，滑冰\nskateboard|n.|冰鞋，滑板\nski|n.|& vi. 滑雪板；滑雪\nskill|n.|技能，技巧\nskilled|a.|熟练的；有技能的\nskillful|a.|熟练,精湛的,灵巧的\nskillfully|ad.|精湛地,巧妙地\nskin|n.|皮，皮肤；兽皮\nskip|v.|蹦蹦跳跳；跳绳\nskipping||rope （跳绳用）绳\nskirt|n.|女裙\nsky|n.|天；天空\nskyscraper|n.|摩天楼\nslave|n.|奴隶\nslavery|n.|奴隶制度\nsleep|n.|睡觉\nsleep slept slept|vi.|睡觉 【一般现在 过去式 过去分词】\nsleepy|a.|想睡的,困倦的,瞌睡的\nsleeve|n.|袖子，袖套\nslice|n.|片，切面（薄）片\nslide|n.|幻灯片,滑道 v.滑行,滑动\nslight|a.|轻微的，细小的\nslim|a.|苗条的，纤细的\nslip|n.|片，条，纸片，纸条\nslow|ad.|慢慢地，缓慢地\nsmall|a.|小的，少的\nsmart|a.|灵巧的，伶俐的；（人、服装等）时髦的，帅的\nsmell|v.|嗅，闻到；发气味 n. 气味\nsmelly|a.|有臭味的,发出臭味的\nsmile|n.|& v. 微笑\nsmog|n.|烟雾(= smoke + fog)\nsmoke|n.|烟 v. 冒烟；吸烟\nsmoke-free|a.|非吸烟的,无烟的\nsmoker|n.|吸烟者\nsmoking|n.|吸烟,抽烟;冒烟\nsmooth|a.|光滑的;平坦的\nsnack|n.|小吃\nsnack bar|n.|快餐店\nsnake|n.|蛇v.蛇般爬行;蜿蜒行进\nsnatch|v.|夺，夺得，夺走\nsneaker|n.|（复）轻便运动鞋（美）\nsneeze|v.|打喷嚏\nsniff|v.|抽鼻子（哭,患感冒时）\nsnow|n.|雪 vi.下雪\nsnowball|n.|雪球\nsnowman|n.|雪人\nsnowy|a.|雪(白)的；下雪的；多(积)雪的\nso|ad.|如此，这么；非常；同样 conj. 因此，所以\nso-so|a.|一般；不怎么样；凑合\nsoap|n.|肥皂\nsob|n.|& v. 抽泣，啜泣\nsoccer|n.|英式足球\nsocial|a.|社会的；社交的\nsocialism|n.|社会主义\nsocialist|a.|社会主义的\nsociety|n.|社会\nsock|n.|短袜\nsocket|n.|（电源）插座\nsofa|n.|（长）沙发\nsoft|a.|软的，柔和的\nsoftball|n.|垒球\nsoftdrink|n.|(不含酒精)清凉饮料\nsoftware|n.|软件\nsoil|n.|土壤，土地\nsolar|a.|太阳的\nsoldier|n.|士兵，战士\nsolid|a.|结实的,固体的 n.固体\nsome|a.|一些，若干；有些；某一 pron. 若干，一些\nsomebody|pron.|某人；有人；有名气的人\nsomeone|pron.|某一个人\nsomething|pron.|某事；某物\nsometimes|ad.|有时\nsomewhere|ad.|在某处\nson|n.|儿子\nsong|n.|歌唱；歌曲\nsoon|ad.|不久,很快,一会儿\nsorrow|n.|悲伤，悲痛\nsorry|a.|对不起,抱歉;难过的\nsort|vt.|把…分类，拣选 n. 种类，类别\nsoul|n.|灵魂；心灵；气魄\nsound|vi.|听起来,发出声音n.声音\nsoup|n.|汤\nsour|a.|酸的，馊的\nsouth|a.|南(方)的；向南的；从南来的 ad. 在南方；向南方；自南方 n. 南；南方；南风；南部\nsoutheast|n.|东南\nsouthern|a.|南部的，南方的\nsouthwest|n.|西南\nsouvenirs|n.|旅游纪念品,纪念物\nsow|vt.|播种\nspace|n.|空间\nspaceship|n.|宇宙飞船\nspade|n.|铲子;纸牌中的黑桃\nspaghetti|n.|意大利式面条\nSpain|n.|西班牙\nSpanish|a.|西班牙人的，西班牙的，西班牙语的 n. 西班牙语\nspare|a.|空闲,多余的，剩余的\nsparrow|n.|麻雀，雀型鸟类\nspeak spoke spoken|v.|说，讲；谈话；发言 【一般现在 过去式 过去分词】\nspeaker|n.|演讲人，演说家\nspear|n.|矛，枪，梭镖\nspecial|a.|特别的，专门的\nspecialist|n.|（医学）专家，专科医生；专家；专业人员\nspecific|a.|明确的,具体的,独特的\nspeech|n.|演讲\nspeed|n.|速度 v. （使）加速\nspell|vt.|拼写\nspelling|n.|拼写，拼读\nspend spent spent|v.|度过；花费（钱、时间等） 【一般现在 过去式 过去分词】\nspin|v.|& n. 纺，（使）快速旋转；旋转，旋转运动\nspirit|n.|精神\nspiritual|a.|精神的； 心灵的\nspit|v.|吐唾沫；吐痰\nsplendid|a.|灿烂的，辉煌的；（口语）极好的\nsplit|v.|撕开;切开\nspoken|a.|口语的\nspokesman|n.|发言人\nsponsor|n.|赞助者，赞助商\nspoon|n.|匙, 调羹\nspoonful|n.|一匙（的量）\nsport|vn.|体育运动，锻炼；(复，英)运动会\nspot|n.|斑点，污点；场所，地点 v. 沾上污渍，弄脏\nspray|n.|/ v. 水雾,喷雾(器)喷洒\nspread|v.|延伸； 展开\nspring|n.|春天,春季 n. 泉水,泉\nspy|n.|密探,间谍 v.侦探,刺探\nsquare|n.|广场 a. 平方的；方形的，宽而结实的（体格，肩膀）\nsqueeze|n.|挤压，捏，塞\nsquid|n.|鱿鱼\nsquirrel|n.|松鼠\nstable|a.|稳固的，牢固的\nstadium|n.|（露天）体育场\nstaff|n.|全体职工（雇员）\nstage|n.|舞台；阶段\nstain|n.|污点，污渍，染色剂\nstainless|a.|无污点的\nstainless steel||不锈钢\nstair|n.|楼梯\nstamp|n.|邮票\nstand|n.|站；立；停止；立场；地位；台；坛；摊\nstand stood stood|v.|站；立；起立；坐落；经受；持久 【一般现在 过去式 过去分词】\nstandard|n.|& a. 标准（的）\nstar|n.|星，恒星\nstare|vi.|盯，凝视\nstart|v.|开始，着手；出发\nstarvation|n.|饥饿； 饿死\nstarve|v.|饿死\nstate|n.|状态； 情形；国家，（美国的）州\nstatement|n.|声明，陈诉，说法\nstatesman|n.|政治家\nstation|n.|站，所，车站；电台\nstatistics|n.|统计数字，统计资料，统计学\nstatue|n.|法令，法规，章程\nstatus|n.|法律地位（身份）\nstay|n.|& vi. 停留，逗留，呆\nsteady|a.|稳固的；平稳的\nsteak|n.|牛排，肉排，鱼排\nsteal stole stolen|vt.|偷, 窃取 【一般现在 过去式 过去分词】\nsteam|n.|汽，水蒸气\nsteel|n.|钢，钢铁\nsteep|a.|险峻的； 陡峭的\nstep|n.|脚步,台阶,梯级 vi.走,跨步\nstep-mother|n.|继母【连字符】\nsteward|n.|(火车、飞机、轮船等)男服务员；男乘务员\nstewardess|n.|女乘务员,空中小姐\nstick stuck stuck|vi.|粘住，钉住；坚持n. 木棒（棍）,枝条 【一般现在 过去式 过去分词】\nstill|a.|不动的,平静的ad.仍然,还\nstocking|n.|长统袜\nstomach|n.|胃，胃部\nstomachache|n.|胃疼\nstone|n.|石头，石料\nstop|n.|停；（停车）站 v. 停，停止，阻止\nstopwatch|n.|记秒表；跑表\nstorage|n.|贮藏； 储存\nstore|n.|商店 vt. 储藏，存储\nstorm|n.|风暴，暴（风）雨\nstory|n.|故事，小说\nstout|a.|肥壮的，厚实牢固的\nstove|n.|（供烹饪用的 ）火炉，煤炉，电炉\nstraight|a.|一直的，直的 ad. 一直地，直地\nstraightforward|a.|/ ad. 简单的，坦率的\nstrait|n.|海峡\nstrange|a.|奇怪,奇特的,陌生的\nstranger|n.|陌生人，外人\nstraw|n.|稻草\nstrawberry|n.|草莓\nstream|n.|小河；溪流\nstreet|n.|街，街道\nstrength|n.|力量，力气\nstrengthen|vt.|加强，增强\nstress|n.|精神压力，心理负担 v. 强调，重读\nstrict|a.|严格的，严密的\nstrike|v.|（钟）鸣;敲（响）,罢工\nstring|n.|细绳，线，带\nstrong|a.|强(壮)的；坚固的；强烈的；坚强的\nstruggle|vi.|斗争\nstubborn|a.|固执的，倔强的\nstudent|n.|学生\nstudio|n.|工作室，演播室\nstudy|v.|学习；研究 n. 书房\nstupid|a.|愚蠢的，笨的\nstyle|n.|方式，作风，款式\nsubject|a.|隶属的；受支配的；易受…的；在…条件下 vt. 使隶属；使服从；使受到 n. 题目；主题；学科；主语；主体\nsubjective|a.|主观的\nsubmit|v.|提交，呈递（文件，建议等）\nsubscribe|v.|订阅,订购（报刊等）\nsubstitute|v.|代替，取代\nsubtraction|n.|（算数中的）减\nsucceed|vi.|成功\nsuccess|n.|成功\nsuccessful|a.|成功的,有成就的\nsuch|ad.|那么 pron. （泛指）人，事物 a.这样的，那样的\nsuck|vt.|吸吮\nsudden|a.|突然的\nsuffer|vi.|受苦，遭受\nsuffering|n.|痛苦，苦难\nsugar|n.|糖\nsuggest|vt.|建议，提议\nsuggestion|n.|建议\nsuit|vt.|适合 n.一套（衣服）\nsuitable|a.|合适的，适宜的\nsuitcase|n.|(旅行用)小提箱,衣箱\nsuite|n.|套间；组曲\nsummary|n.|摘要，概要\nsummer|n.|夏天，夏季\nsun|n.|太阳，阳光\nsunburnt|a.|晒黑的\nSunday|n.|星期日\nsunglasses|n.|太阳眼镜，墨镜\nsunlight|n.|日光，阳光\nsunny|a.|晴朗的;阳光充足的\nsunrise|n.|黎明，拂晓\nsunset|n.|日落(时分)\nsunshine|n.|阳光\nsuper|a.|顶好的，超级的\nsuperb|a.|卓越的,质量极高的\nsuperior|a.|更胜一筹的 n. 上级，上司\nsuperman|n.|超人\nsupermarket|n.|超级市场\nsupper|n.|晚餐，晚饭\nsupply|vt.|& n. 供给，供应\nsupport|vt.|& n. 支持，赞助\nsuppose|vt.|猜想,假定,料想\nsupreme|a.|至高无上的,最高的\nsure|a.|确信，肯定 ad. (口语)的确，一定，当然\nsurface|n.|表面\nsurgeon|n.|外科医生\nsurplus|n.|过剩，剩余\nsurprise|vt.|使惊奇,使诧异 n. 惊奇,诧异\nsurround|vt.|围绕；包围\nsurrounding|a.|周围的\nsurvival|n.|存活，幸存\nsurvive|v.|生存，存活，幸免于难\nsuspect|n.|犯罪嫌疑人\nsuspension|n.|暂令停职,推迟,延期\nswallow|vt.|吞下；咽下\nswap|v.|交换（东西）\nswear swore sworn|v.|咒骂.,诅咒 【一般现在 过去式 过去分词】\nsweat|n.|汗，汗水\nsweater|n.|厚运动衫，毛衣 \nsweep swept swept|v.|扫除，扫 【一般现在 过去式 过去分词】\nsweet|n.|甜食;蜜饯;甜点;糖果;芳香a.甜的;新鲜的;可爱的;亲切的\nswell swelled swollen|v.|肿胀 【一般现在 过去式 过去分词】\nswift|a.|快的，迅速的\nswim|n.|游泳，游\nswim swam swum|vi.|游泳,游 【一般现在 过去式 过去分词】\nswimming|n.|游泳\nswimming pool|n.|游泳池\nswing|vt.|挥舞，摆动 n. 秋千\nSwiss|a.|瑞士人的 n. 瑞士人\nswitch|v.|/ n. 开关,转换,改变\nSwitzerland||* n. 瑞士\nsword|n.|剑，刀\nsymbol|n.|象征\nsympathy|n.|同情\nsymphony|n.|交响乐\nsymptom|n.|症状\nsystem|n.|体系；系统\nsystematic|a.|系统的,有条理的\nT-shirt|n.|T恤衫\ntable|n.|桌子，表格\ntable manners||餐桌礼节，用餐的规矩\ntable tennis|n.|乒乓球\ntablet|n.|药片\ntail|n.|(动物的)尾巴\ntailor|n.|裁缝\ntake took taken|vt.|拿；拿走；做；服用；乘坐；花费 【一般现在 过去式 过去分词】\ntale|n.|故事, 传说\ntalent|n.|天才，天赋\ntalk|n.|& v.谈话,讲话,演讲,交谈\ntall|a.|高的\ntank|n.|储水容量；坦克\ntanker|n.|油船\ntap|n.|(自来水煤气等的)龙头\ntape|n.|磁带；录音带\ntape recorder|n.|磁带录音机\ntarget|n.|/ v. 目标，把…作为攻击目标\ntask|n.|任务, 工作\ntaste|n.|品尝, 尝味；味道 vt. 品尝, 尝味\ntasteless|a.|无滋味的\ntasty|a.|味道好的\ntax|n.|税，税款\ntax-free||免税的\ntaxi|n.|出租汽车\ntaxpayer|n.|纳税人\ntea|n.|茶；茶叶 \nteach taught taught|v.|教书,教\nteacher|n.|教师，教员\nteam|n.|队，组\nteamwork|n.|合作，协同工作\nteapot|n.|茶壶\ntear|n.|眼泪 v. 扯破, 撕开\ntease|v.|取笑，戏弄，寻开心\ntechnical|a.|技术的，工艺的\ntechnique|n.|技术;技巧,方法\ntechnology|n.|技术\nteenager|n.|（13～19岁的）青少年，十几岁的少年\ntelegram|n.|电报\ntelegraph|v.|(拍) 电报\ntelephone|v.|打电话 n. 电话\ntelephone booth||电话亭\ntelephone-booth|n.|公用电话间（也可写作 / telephone-box）【连字符】\ntelescope|n.|望远镜\ntelevision|n.|电视\ntell told told|vt.|告诉,讲述,吩咐 【一般现在 过去式 过去分词】\ntemperature|n.|温度\ntemple|n.|庙宇，寺院\ntemporary|a.|短暂的，暂时的\ntemptation|n.|引诱；诱惑\nten|num.|十\ntend|v.|往往会，常常就，倾向，趋于\ntendency|n.|倾向，偏好，性情\ntennis|n.|网球\ntense|a.|心烦意乱的，紧张的\ntension|n.|紧张局势，矛盾\ntent|n.|帐篷\ntentative|a.|不确定的，踌躇的\nterm|n.|学期;术语;条款;项\nterminal|a.|(火车汽车飞机)终点站\nterrible|a.|可怕的；糟糕的\nterrify|vt.|使人感到恐怖\nterror|n.|恐惧，惊恐\ntest|vt.|& n. 测试, 考查，试验\ntext|n.|文本，课文\ntextbook|n.|课本，教科书\nthan|conj.|比\nthank|vt.|感谢，致谢，道谢 n. （复）感谢，谢意\nthankful|a.|感谢的，感激的\nthat|a.|& pron.那，那个 conj. 那，那个（引导宾语从句等）ad. 那么，那样\nthe|art.|这（那）个,这（那）些（用于特定人或物，序数词，最高级，专有名词，世上独一 无二事物前）\nthe Antarctic||南极\nthe Arctic||北极\nthe Arctic Ocean||北冰洋\nthe Atlantic Ocean||大西洋\nthe British|n.|英国国民；大不列颠人\nthe butterfly||蝶泳\nthe North Pole||（地球的）极，极地 北极\nthe Pacific Ocean||太平洋\nthe South Pole||（地球的）极，极地 南极\ntheater|n.|剧场，戏院 【美】\ntheatre|n.|剧场，戏院 【英】\ntheft|n.|盗窃案\ntheir|pron.|他(她,它)们的\ntheirs|pron.|他（她,它）们的\nthem|pron.|他/她/它们（宾格）\ntheme|n.|主题\nthemselves|pron.|他/她/它们自己\nthen|ad.|当时,那时,然后,那么\ntheoretical|a.|理论的\ntheory|n.|理论\nthere|int.|那！你瞧（表示引起注意） n. 那里，那儿 ad. 在那里，往那里；（作引导词）表”存在\"\ntherefore|ad.|因此，所以\nthermos|n.|热水瓶\nthese|a.|& pron. 这些\nthey|pron.|他（她）们；它们\nthick|a.|厚的\nthief thieves|n.|窃贼, 小偷【单数 复数】\nthin|a.|薄的；瘦的；稀的\nthing|n.|东西；(复)物品，用品；事情，事件\nthink thought thought|v.|想；认为；考虑 【一般现在 过去式 过去分词】\nthinking|n.|思索;见解;想法\nthird|num.|第三\nthirst|n.|渴； 口渴\nthirsty|a.|渴\nthirteen|num.|十三\nthirty|num.|三十\nthis|a.|& pron.这，这个\nthorough|a.|彻底的\nthose|a.|& pron.那些\nthough|conj.|虽然，可是\nthought|n.|思考,思想;念头\nthousand|num.|千\nthread|n.|线\nthree|num.|三\nthrill|n.|/ v. 兴奋，激动\nthriller|n.|惊险小说\nthroat|n.|喉咙\nthrough|prep.|穿（通）过;从始至终 ad.穿(通)过;自始至终,全部\nthroughout|prep.|遍及，贯穿\nthrow threw thrown|v.|投,掷,扔 【一般现在 过去式 过去分词】\nthunder|n.|& v. 雷声，打雷\nthunderstorm|n.|雷电交加暴风雨\nThursday|n.|星期四\nthus|ad.|这样；因而\nTibet|n.|西藏\nTibetan|n.|西藏人；西藏语\ntick|vt.|作记号\nticket|n.|票；卷\ntidy|a.|整洁的，干净的 vt. 弄整洁，弄干净\ntie|vt.|（用绳，线）系，拴，扎 n. 领带，绳子，结；关系\ntiger|n.|老虎\ntight|a.|紧的\ntill|conj.|& prep.直到,直到…为止\ntime|n.|时间;时期;钟点,次,回 vt.测定…的时间,记录…的时间\ntimetable|n.|（火车、公共汽车等）时间表；（学校）课表\ntin|n.|（英）罐头，听头\ntiny|adj.|tinier, tiniest a. 极小的，微小的\ntip|n.|& v.顶端，尖端；告诫； 提示 (给)小费\ntire|vi.|使疲劳\ntired|a.|疲劳的，累的\ntiresome|a.|令人厌倦的\ntissue|n.|（人，动植物的）组织，纸巾\ntitle|n.|标题，题目\nto|prep.|（动词不定式符号，无词义）；（表示接受动作的人或物）给；对，向，到；在…之前\ntoast|v.|/ n. 烤\ntobacco|n.|烟草，烟叶\ntoday|ad.|& n.今天;现在,当前\ntogether|ad.|一起，共同\ntoilet|n.|厕所\nTokyo|n.|东京\ntolerate|v.|容许，允许，忍受\ntomato|n.|西红柿，番茄\ntomb|n.|坟墓\ntomorrow|ad.|& n.明天\nton|n.|（重量单位）吨\ntongue|n.|舌，舌头\ntonight|ad.|& n. 今晚，今夜\ntoo|ad.|也,还,又,太,过分,很,非常\ntool|n.|工具，器具\ntooth teeth|n.|牙齿【单数 复数】\ntoothache|n.|牙痛\ntoothbrush|n.|牙刷\ntoothpaste|n.|牙膏\ntop|n.|顶部,（物体的）上面\ntopic|n.|题目，话题\ntortoise|n.|乌龟\ntotal|a.|总数的;总括的;完全的,全然的 n.合计,总计 v.合计为\ntotally|ad.|总合地，完全地\ntouch|vt.|触摸，接触\ntough|a.|坚硬的；结实的；棘手的，难解的\ntour|n.|参观, 观光, 旅行\ntourism|n.|旅游业；观光\ntourist|vn.|旅行者，观光者\ntournament|n.|锦标赛，联赛\ntoward|prep.|向，朝，对于\ntowel|n.|毛巾\ntower|n.|塔\ntown|n.|城镇，城\ntoy|n.|玩具, 玩物\ntrack|n.|轨道；田径\ntractor|n.|拖拉机\ntrade|n.|贸易 vt.用…进行交换\ntradition|n.|传统，风俗\ntraditional|a.|传统的，风俗的\ntraffic|n.|交通，来往车辆\ntraffic lights|n.|交通指挥灯红绿灯\ntrain|n.|火车 v. 培训,训练\ntrainer|n.|训练人；教练\ntraining|n.|培训\ntram|n.|有轨电车\ntransform|v.|使改变形态,使改观\ntranslate|vt.|翻译\ntranslation|n.|翻译；译文\ntranslator|n.|翻译家，译者\ntransparent|a.|透明的，清澈的\ntransport|n.|& vt.运输\ntrap|n.|陷阱 vt. 使陷入困境\ntravel|n.|& vi.旅行\ntraveler|n.|旅行者\ntreasure|n.|金银财宝, 财富\ntreat|vt.|对待，看待\ntreatment|n.|治疗,疗法\ntree|n.|树\ntremble|v.|颤抖\ntrend|n.|趋势，倾向，动态\ntrial|n.|审判；试验；试用\ntriangle|n.|& adj.三角形;三角形的\ntrick|n.|诡计，把戏\ntrip|n.|旅行，旅程\ntrolley-bus|n.|无轨电车\ntroop|n.|部队\ntrooping|vi.|成群结队地走\ntrouble|vt.|使苦恼,使忧虑,使麻烦 n.问题,疾病,烦恼,麻烦\ntroublesome|a.|令人烦恼, 讨厌\ntrousers|n.|裤子，长裤\ntruck|n.|卡车, 运货车；车皮 v. 装车；用货车运\ntrue|a.|真的，真实的；忠诚的\ntruly|ad.|真正地，真实地\ntrunk|n.|树干；大箱子\ntrust|vt.|相信，信任，信赖\ntruth|n.|真理,事实,真相,实际\ntry|v.|试，试图，努力\ntube|n.|管，管状物\nTuesday|n.|星期二\ntune|n.|曲调，曲子\nturkey|n.|火鸡\nturn|v.|旋转，翻转，转变，转弯 n. 轮流，（轮流的）顺序\nturning n||. 拐弯处，拐角处\ntutor|n.|家庭教师，私人教师，导师\nTV|n.|电视机 television的缩写\ntwelfth|num.|第十二\ntwelve|num.|十二\ntwentieth|vnum.|第二十\ntwenty|num.|二十\ntwenty-first|num.|第二十一\ntwenty-one|num.|二十一\ntwice|ad.|两次；两倍\ntwin|n.|双胞胎之一\ntwist|v.|/ n. 使弯曲，转动\ntwo|num.|二\ntype|vt.|打字\ntypewriter|n.|打字机\ntyphoon|n.|台风\ntypical|a.|典型的，有代表性的，特有的\ntypist|n.|打字员\ntyre|n.|轮胎【英】\nU.K.|n.|英国，联合王国（缩写）\nU.N.|n.|联合国（缩写）\nU.S.A.|n.|美国（美利坚合众国）\nugly|a.|丑陋的；难看的\numbrella|n.|雨伞\nunable|a.|不能的，不能胜任的\nunbearable|a.|难耐得,无法接受的\nunbelievable|a.|难以置信的\nuncertain|a.|不确定的\nuncle|n.|叔,伯,舅,姑夫,姨父\nuncomfortable|a.|令人不舒服的\nunconditional|a.|无条件，绝对的\nunconscious|a.|昏迷,不省人事的\nunder|ad.|& prep.在…下面，向…下面\nunderground|a.|地下的 n. 地铁\nunderline|v.|在…下划线\nunderstand understood understood|v.|懂得;明白;理解 【一般现在 过去式 过去分词】\nunderstanding|n.|领会;理解\nundertake undertook undertaken|v.|承担，从事，负责 【一般现在 过去式 过去分词】\nunderwear|n.|内衣\nundivided|a.|没分开的；专一的； 专心的\nundo|v.|解开，松开\nunemployment|n.|失业,失业状态\nunfair|a.|不公平的，不公正的\nunfit|a.|不合宜的，不相宜的\nunfold|vt.|展开，打开\nunfortunate|a.|不幸的\nunfortunately|ad.|不幸地\nunhappy|a.|不高兴的,伤心的\nunhealthy|a.|不健康的,不卫生的\nuniform|n.|制服\nunimportant|a.|不重要的,无意义\nunion|n.|联合,联盟；工会\nunique|a.|惟一的,独一无二的\nunit|n.|单元，单位\nunite|v.|联合，团结\nuniversal|a.|普遍的，全体的\nuniverse|n.|宇宙\nuniversity|n.|大学\nunknown|a.|不知道的\nunless|conj.|如果不，除非\nunlike|prep.|不像，和…不同\nunmarried|a.|未婚的，独身的\nunpleasant|a.|使人不愉快的\nunrest|n.|不安；骚动\nunsafe|a.|不安全的；危险的\nunsuccessful|a.|不成功,失败的\nuntil|prep.|& conj.直到…为止\nuntrue|a.|不真实的，假的\nunusual|a.|不平常的，异常的\nunwilling|a.|不愿意的，勉强的\nup|ad.|向上；在上方；起来；在…以上 a. 上面的，向上的，上行的 n. 上升；上坡；上行；繁荣 v. 举起；拿起；提高 pre\nupon|prep.|在……上面\nupper|a.|较高的，较上的\nupset|a.|心烦的，苦恼的\nupstairs|ad.|在楼上，到楼上\nupward|ad.|向上；往上\nurban|a.|城市的，都市的\nurge|v.|敦促，催促，力劝\nurgent|a.|紧急的，紧迫的\nuse|n.|& vt.利用,使用,应用\nused|a.|用过的;旧的;二手的\nuseful|a.|有用的，有益的\nuseless|a.|无用的\nuser|n.|使用者；用户\nusual|a.|通常的，平常的\nusually|ad.|通常，经常\nvacant|a.|空缺的，未被占用的\nvacation|n.|假期，休假\nvague|a.|含糊的，紧迫的\nvain|n.|自负的，自视过高的，徒劳的，无效的\nvalid|a.|有效的,合理的,有根据的\nvalley|n.|山谷, 溪谷\nvaluable|a.|值钱的，贵重的\nvalue|n.|价值，益处\nvanilla|n.|香草\nvariety|n.|种种，种类\nvarious|a.|各种各样的，不同的\nvase|n.|（花）瓶；瓶饰\nvast|a.|巨大的，广阔的\nVCD = versatile compact disk|n.|影碟光盘\nveal|n.|（食用）小牛肉\nvegetable|n.|蔬菜\nvehicle|n.|交通工具，车辆\nversion|n.|变体，变种，改写本\nvertical|a.|垂直的，纵向的\nvery|vad.|很，非常\nvest|n.|背心，内衣\nvia|prep.|经过（某地），通过\nvice|n.|罪行，不道德行为\nvictim|n.|受害者，牺牲品\nvictory|n.|胜利\nvideo|n.|录像，视频\nvideophone|n.|可视电话\nview|n.|看法,见解;风景,景色\nviewer|n.|观看者\nvillage|n.|村庄，乡村\nvillager|n.|村民\nvinegar|n.|醋\nviolate|v.|违反（法律、协议等），侵犯\nviolence|n.|暴力行为\nviolent|a.|暴力的\nviolin|n.|小提琴\nviolinist|n.|提琴家，提琴手\nvirtue|n.|美德,正直的品行,德行\nvirus|n.|病毒\nvisa|n.|签证，背签\nvisit|n.|& vt. 参观，访问，拜访\nvisitor|n.|访问者，参观者\nvisual|a.|视力的，视觉的\nvital|a.|必不可少的，对…极重要的\nvivid|a.|生动，逼真的，鲜明的\nvocabulary|n.|词汇, 词汇表\nvoice|n.|说话声; 语态\nvolcano|n.|火山\nvolleyball|n.|排球\nvoluntary|a.|自愿的，主动的\nvolunteer|n.|/ v. 义工，自愿者，无偿做\nvote|vi.|选举，投票\nvoyage|n.|航行，旅行\nwag|v.|摇动；摆动\nwage|n.|工资，工钱，报酬\nwaist|n.|腰，腰部，腰围\nwait|vi.|等，等候\nwaiter|n.|（餐厅）男服务员\nwaiting-room|n.|候诊室,候车室\nwaitress|n.|女服务员\nwake woke woken|v.|醒来,叫醒\nwalk|n.|& v. 步行；散步\nwalkman|n.|随身听\nwall|n.|墙\nwallet|n.|(放钱,证件等的)皮夹\nwalnut|n.|核桃，胡桃\nwander|vi.|漫游,游荡,漫步,流浪\nwant|vt.|想,想要,需要,必要\nwar|n.|战争\nward|n.|保卫,看护,病房,收容所\nwarehouse|n.|仓库，货栈\nwarm|a.|暖和的,温暖的;热情的\nwarm-hearted|a.|热心的\nwarmth|n.|暖和，温暖\nwarning|n.|警报\nwash|n.|洗(涤)冲洗,洗剂,泼溅,洗的衣服 v.洗(涤),冲洗,流过,弄湿\nwashing-machine|n.|洗衣机【连字符】\nwashroom|n.|盥洗室\nwaste|n.|& vt. 浪费\nwatch|vt.|观看，注视；当心，注意 n. 手表，表\nwater|n.|水v. 浇水\nwatermelon|n.|西瓜\nwave|n.|（热、光、声等的）波，波浪 v. 挥手，挥动，波动\nwax|n.|蜡\nway|n.|路，路线；方式，手段\nwayside|a.|路边的\nwe|pron.|我们\nweak|a.|差的，弱的，淡的\nweakness|n.|软弱\nwealth|n.|财产，财富\nwealthy|a.|富的\nwear wore worn|v.|穿，戴 【一般现在 过去式 过去分词】\nweather|n.|天气\nweatherman|n.|气象员,预报天气的人\nweb|n.|网，网状物\nwebsite|n.|网络\nwedding|n.|婚礼,结婚\nWednesday|n.|星期三\nweed|n.|杂草，野草\nweek|n.|星期，周\nweekday|n.|平日\nweekend|n.|周末\nweekly|a.|每周的\nweep|v.|哭泣，流泪\nweigh|vt.|称…的重量，重（若干）\nweight|n.|重，重量\nwelcome|int.n.|& v.欢迎 a. 受欢迎的\nwelfare|n.|幸福，福利\nwell||(better, best) ad. 好,令人满意地,完全地 a.好的,,健康的int. 表示惊讶同意或犹豫等,亦用于接\nwell-known|a.|出名,众所周知的\nwest|a.|(在)西；向西,从西来的 ad. 在西方,向西方 n.西部；西方\nwestern|a.|西方的，西部的\nwesterner|n.|西方人\nwestwards|ad.|向西\nwet|a.|湿的,潮的,多雨的\nwhale|n.|鲸\nwhat|pron.|什么,怎么样 a. 多么，何等；什么\nwhatever|conj.|& pron.无论什么，不管什么\nwheat|n.|小麦\nwheel|n.|轮，机轮\nwhen|conj.|当…的时候 ad. 什么时候，何时\nwhenever|conj.|每当，无论何时\nwhere|ad.|在哪里；往哪里\nwherever|conj.|无论在哪里\nwhether|conj.|是否\nwhich|pron.|那(哪)一个；那(哪)一些 a.这(哪)个；这(哪)些；无论哪个(些)\nwhichever|pron.|无论哪个;无论哪些\nwhile|conj.|在…的时候,和…同时 n. 一会儿，一段时间\nwhisper|v.|低语，私下说\nwhistle|n.|口哨，口哨声\nwhite|a.|白色的 n. 白色\nwho|pron.|谁\nwhole|a.|整个的\nwhom|pron.|(who的宾格 )\nwhose|pron.|谁的\nwhy|ad.|/ int. 为什么, 你难道不知道（表示反驳、不耐烦等）\nwide|a.|宽阔的\nwidespread|a.|分布广的,普遍的\nwife|n.|妻子\nwild|a.|未开发的，荒凉的；野生的，野的\nwildlife|n.|野生动物\nwill|n.|意志, 遗嘱\nwilling|a.|乐意的； 愿意的\nwillingly|ad.|乐意地\nwillingness|n.|意愿； 愿望\nwin won won|n.|获胜，赢得 【一般现在 过去式 过去分词】\nwind|n.|风 \nwind wound wound|vt.|缠，连带；蜿蜒，弯曲 【一般现在 过去式 过去分词】\nwindbreaker|n.|风衣,防风(皮)夹克\nwindow|n.|窗户；计算机的窗\nwindy|a.|有风的，多风的\nwine|n.|酒\nwing|n.|机翼，翅膀\nwinner|n.|获胜者\nwinter|n.|冬天，冬季\nwipe|v.|擦；擦净；擦干\nwire|n.|电线\nwisdom|n.|智慧\nwise|a.|聪明,英明的,有见识的\nwish|n.|愿望，祝愿 vt. 希望，想要，祝愿\nwith|prep.|关于,带有,以,和,用,有\nwithdraw|v.|撤回，撤离\nwithin|prep.|在……里面\nwithout|prep.|没有\nwitness|v.|/ n. 目击者，见证人\nwolf wolves|n.|狼【单数 复数】\nwoman women|n.|妇女女人【单数 复数】\nwonder|v.|对…疑惑，感到惊奇,想知道 n. 惊讶,惊叹;奇迹\nwonderful|a.|美妙的，精彩的；了不起的；太好了\nwoo||l n. 羊毛，羊绒\nwood|n.|木头,木材,(复)树木,森林\nwooden|a.|木制的\nwoollen|a.|羊毛的，羊毛制的\nword|n.|词，单词；话\nwork|n.|工作,劳动,事情 vi. 工作;(机器、器官等)运转,活动\nworkday|n.|工作日\nworker|n.|工人；工作者\nworkforce|n.|劳动力\nworkmate|n.|同事；工友\nworkplace|n.|工作场所，车间\nworks|n.|著作，作品\nworld|n.|世界\nworld-famous|a.|世界闻名的\nworldwide|a.|遍及全球的，世界范围的\nworm|n.|软体虫,蠕虫(尤指蚯蚓)\nworn|a.|用坏,用旧的,疲惫的\nworried|a.|担心的，烦恼的\nworry|n.|& v.烦恼,担忧,发怒,困扰\nworse|a.|(bad的比较级)更坏的\nworst|a.|(bad的最高级)最坏的\nworth|a.|有…的价值,值得…的\nworthless|a.|没有价值,没有用的\nworthwhile|a.|值得做的\nworthy|a.|值得的\nwould||modal v.（will的过去时）将会，打算，想要，过去常常\nwound|vt.|伤,伤害 n.创伤,伤口\nwounded|a.|受伤的\nwrestle|v.|摔跤\nwrinkle|n.|皱纹\nwrist|n.|手腕，腕关节\nwrite||(wrote, written) v. 写，书写；写作，著述\nwriting|n.|书写，写\nwrong|a.|错误,不正常,有毛病的\nX-ray|n.|X射线；X光\nyard|n.|码；院子；场地\nyawn|v.|打哈欠\nyear|n.|年\nyell|v.|叫喊，吼叫\nyellow|a.|黄色的\nyes|ad.|是，好，同意\nyesterday|n.|& ad. 昨天\nyet|ad.|尚，还，仍然\nyoghurt|n.|酸奶\nyou|pron.|你；你们\nyoung|a.|年轻的\nyour|pron.|你的；你们的\nyours|pron.|你的；你们的\nyourself|pron.|你自己\nyourselves|pron.|你们自己\nyouth|n.|青春；青年\nyummy|a.|很好吃的\nzebra|n.|斑马\nzebra-crossing||人行横道线（斑马线）【连字符】\nzero|n.|& num.零,零度,零点\nzip|v.|& n.拉开(或扣上)……的拉链；拉链\nzipcode||(英)邮政区号，也可写作 postcode\nzipper|n.|拉链\nzone|n.|区域；范围\nzoo|n.|动物园\nzoom|v.|快速移动，迅速前往，猛涨";
+
+var Q_GROUPS = [];     /* 3500 词：按字母分组 */
+var Q_MAP = {};        /* 小写词 -> 词条，供主题词库复用状态 */
+var ALL_Q = [];        /* 扁平 */
+
+(function(){
+  var lines = VOCAB_RAW.split('\n');
+  var buckets = {}, order = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line) continue;
+    var p = line.split('|');
+    var w = p[0] || '', t = p[1] || '', m = p[2] || '';
+    if (!w || !m) continue;
+    var item = {w: w, t: t, m: m};
+    var c = w.charAt(0).toUpperCase();
+    if (!/^[A-Z]$/.test(c)) c = 'Z';
+    if (!buckets[c]) { buckets[c] = []; order.push(c); }
+    buckets[c].push(item);
+    ALL_Q.push(item);
+  }
+  order.sort();
+  for (var k = 0; k < order.length; k++) {
+    var letter = order[k];
+    var arr = buckets[letter];
+    arr.forEach(function(it, idx) {
+      it.__g = 'q' + letter;
+      it.__k = 'q' + letter + ':' + idx;
+      if (!Q_MAP[it.w.toLowerCase()]) Q_MAP[it.w.toLowerCase()] = it;
+    });
+    Q_GROUPS.push({id: 'q' + letter, name: letter + ' 开头', icon: letter, words: arr});
+  }
+})();
+
+/* 主题精选（与 3500 词库共用词条状态） */
+var THEME = [
+{id:'g01',name:'校园学习',icon:'📚',words:[
+['curriculum','n.','课程；全部课程'],['assignment','n.','作业；任务'],['semester','n.','学期'],
+['graduate','v./n.','毕业；毕业生'],['scholarship','n.','奖学金'],['compulsory','adj.','义务的；必修的'],
+['academic','adj.','学术的'],['discipline','n.','纪律；学科'],['concentration','n.','专注；集中'],
+['comprehensive','adj.','综合的；全面的'],['memorize','v.','记住；背诵'],['revise','v.','复习；修订'],
+['reference','n.','参考；提及'],['qualification','n.','资格；学历'],['certificate','n.','证书'],
+['enroll','v.','注册；报名'],['tuition','n.','学费；教学'],['motivation','n.','动机；积极性'],
+['distraction','n.','分心；干扰'],['progress','n./v.','进步；进展']
+]},
+{id:'g02',name:'人物性格',icon:'🧑',words:[
+['ambitious','adj.','有雄心的；有抱负的'],['generous','adj.','慷慨的'],['stubborn','adj.','固执的'],
+['optimistic','adj.','乐观的'],['pessimistic','adj.','悲观的'],['modest','adj.','谦虚的'],
+['arrogant','adj.','傲慢的'],['cautious','adj.','谨慎的'],['aggressive','adj.','好斗的；有闯劲的'],
+['sensitive','adj.','敏感的'],['reliable','adj.','可靠的'],['humorous','adj.','幽默的'],
+['sincere','adj.','真诚的'],['curious','adj.','好奇的'],['patient','adj./n.','耐心的；病人'],
+['independent','adj.','独立的'],['confident','adj.','自信的'],['responsible','adj.','负责的'],
+['enthusiastic','adj.','热情的'],['determined','adj.','坚决的；有决心的']
+]},
+{id:'g03',name:'情绪心理',icon:'💗',words:[
+['anxiety','n.','焦虑；担心'],['depression','n.','沮丧；抑郁'],['frustration','n.','挫折；懊恼'],
+['gratitude','n.','感激；感恩'],['sympathy','n.','同情'],['empathy','n.','共情；同理心'],
+['embarrassment','n.','尴尬'],['relief','n.','宽慰；减轻'],['enthusiasm','n.','热情'],
+['curiosity','n.','好奇心'],['courage','n.','勇气'],['panic','n./v.','恐慌'],
+['nervous','adj.','紧张的'],['delighted','adj.','高兴的'],['ashamed','adj.','羞愧的'],
+['jealous','adj.','嫉妒的'],['content','adj./n.','满足的；内容'],['desperate','adj.','绝望的；极想要的'],
+['fulfill','v.','实现；履行'],['relieve','v.','缓解；减轻']
+]},
+{id:'g04',name:'家庭社会',icon:'🏘️',words:[
+['generation','n.','一代人'],['relative','n./adj.','亲戚；相对的'],['household','n.','家庭；一家人'],
+['neighborhood','n.','邻里；社区'],['society','n.','社会'],['community','n.','社区；群体'],
+['population','n.','人口'],['poverty','n.','贫困'],['equality','n.','平等'],
+['diversity','n.','多样性'],['tradition','n.','传统'],['custom','n.','习俗；（复数）海关'],
+['ritual','n.','仪式；例行公事'],['responsibility','n.','责任'],['harmony','n.','和谐'],
+['prejudice','n.','偏见'],['discrimination','n.','歧视'],['charity','n.','慈善机构'],
+['volunteer','n./v.','志愿者；自愿'],['citizen','n.','公民']
+]},
+{id:'g05',name:'科技环境',icon:'💡',words:[
+['artificial','adj.','人造的'],['intelligence','n.','智力；情报'],['innovation','n.','创新'],
+['digital','adj.','数字的'],['automate','v.','使自动化'],['efficiency','n.','效率'],
+['sustainable','adj.','可持续的'],['pollution','n.','污染'],['conservation','n.','保护；保存'],
+['renewable','adj.','可再生的'],['ecosystem','n.','生态系统'],['resource','n.','资源'],
+['emission','n.','排放'],['recycle','v.','回收利用'],['battery','n.','电池'],
+['data','n.','数据'],['device','n.','装置；设备'],['network','n.','网络'],
+['virtual','adj.','虚拟的'],['upgrade','v./n.','升级']
+]},
+{id:'g06',name:'经济职业',icon:'💼',words:[
+['economy','n.','经济'],['consume','v.','消耗；消费'],['consumer','n.','消费者'],
+['profit','n.','利润'],['budget','n.','预算'],['invest','v.','投资'],
+['industry','n.','工业；行业'],['employee','n.','雇员'],['employer','n.','雇主'],
+['career','n.','职业；生涯'],['interview','n./v.','面试；采访'],['salary','n.','薪水'],
+['promotion','n.','晋升；促销'],['retire','v.','退休'],['cooperation','n.','合作'],
+['compete','v.','竞争'],['strategy','n.','策略'],['negotiate','v.','谈判'],
+['expand','v.','扩大；扩张'],['financial','adj.','财政的；金融的']
+]},
+{id:'g07',name:'健康医疗',icon:'🩺',words:[
+['nutrition','n.','营养'],['vaccine','n.','疫苗'],['symptom','n.','症状'],
+['prescribe','v.','开处方'],['therapy','n.','疗法'],['immune','adj.','免疫的'],
+['allergy','n.','过敏'],['obesity','n.','肥胖'],['chronic','adj.','慢性的'],
+['recovery','n.','恢复；康复'],['diagnose','v.','诊断'],['treatment','n.','治疗'],
+['diet','n.','饮食'],['fitness','n.','健康；健身'],['insomnia','n.','失眠'],
+['fatigue','n.','疲劳'],['infection','n.','感染'],['hygiene','n.','卫生'],
+['emergency','n.','紧急情况'],['surgery','n.','手术']
+]},
+{id:'g08',name:'文化艺术',icon:'🎨',words:[
+['literature','n.','文学'],['sculpture','n.','雕塑'],['architecture','n.','建筑（学）'],
+['exhibition','n.','展览'],['masterpiece','n.','杰作'],['orchestra','n.','管弦乐队'],
+['aesthetic','adj.','美学的；审美的'],['civilization','n.','文明'],['heritage','n.','遗产'],
+['gallery','n.','画廊；美术馆'],['portrait','n.','肖像'],['folklore','n.','民间传说'],
+['symbolize','v.','象征'],['appreciate','v.','欣赏；感激'],['creative','adj.','有创造力的'],
+['inspire','v.','激励；启发'],['compose','v.','创作；组成'],['perform','v.','表演；执行'],
+['audience','n.','观众'],['critic','n.','批评家；评论家']
+]},
+{id:'g09',name:'旅行交通',icon:'✈️',words:[
+['destination','n.','目的地'],['itinerary','n.','行程；旅行计划'],['accommodation','n.','住宿'],
+['luggage','n.','行李'],['departure','n.','离开；出发'],['arrival','n.','到达'],
+['passport','n.','护照'],['visa','n.','签证'],['currency','n.','货币'],
+['souvenir','n.','纪念品'],['transport','n./v.','运输；交通工具'],['vehicle','n.','车辆'],
+['traffic','n.','交通'],['pedestrian','n.','行人'],['commute','v.','通勤'],
+['delay','v./n.','延误；推迟'],['transfer','v./n.','转移；换乘'],['route','n.','路线'],
+['scenery','n.','风景'],['adventure','n.','冒险']
+]},
+{id:'g10',name:'自然地理',icon:'🌍',words:[
+['climate','n.','气候'],['equator','n.','赤道'],['latitude','n.','纬度'],
+['glacier','n.','冰川'],['volcano','n.','火山'],['earthquake','n.','地震'],
+['drought','n.','干旱'],['flood','n./v.','洪水；淹没'],['hurricane','n.','飓风'],
+['species','n.','物种'],['habitat','n.','栖息地'],['extinction','n.','灭绝'],
+['evolution','n.','进化'],['mineral','n.','矿物'],['fertilizer','n.','肥料'],
+['irrigation','n.','灌溉'],['harvest','n./v.','收获'],['landscape','n.','风景；地貌'],
+['desert','n./v.','沙漠；抛弃'],['boundary','n.','边界']
+]},
+{id:'g11',name:'高频动词',icon:'🏃',words:[
+['accomplish','v.','完成；实现'],['achieve','v.','达到；实现'],['adapt','v.','适应；改编'],
+['adopt','v.','采用；收养'],['afford','v.','负担得起'],['approach','v./n.','接近；方法'],
+['assume','v.','假定；承担'],['attempt','v./n.','尝试'],['avoid','v.','避免'],
+['behave','v.','表现；举止'],['belong','v.','属于'],['complain','v.','抱怨'],
+['concentrate','v.','集中（注意力）'],['confirm','v.','确认'],['consider','v.','考虑'],
+['contribute','v.','贡献；促成'],['convince','v.','使信服'],['deserve','v.','值得；应得'],
+['distinguish','v.','区分'],['reflect','v.','反映；反思']
+]},
+{id:'g12',name:'高频形容词',icon:'⭐',words:[
+['abundant','adj.','丰富的'],['accurate','adj.','准确的'],['obvious','adj.','明显的'],
+['essential','adj.','必要的；本质的'],['efficient','adj.','高效的'],['frequent','adj.','频繁的'],
+['gradual','adj.','逐渐的'],['guilty','adj.','内疚的；有罪的'],['fluent','adj.','流利的'],
+['initial','adj.','最初的'],['innocent','adj.','无辜的'],['intense','adj.','强烈的'],
+['legal','adj.','合法的'],['moral','adj.','道德的'],['negative','adj.','消极的；否定的'],
+['particular','adj.','特定的；挑剔的'],['permanent','adj.','永久的'],['potential','adj./n.','潜在的；潜力'],
+['previous','adj.','先前的'],['urgent','adj.','紧急的']
+]},
+{id:'g13',name:'易混词辨析',icon:'⚖️',words:[
+['affect','v.','影响（动词）'],['effect','n.','效果；影响（名词）'],['principle','n.','原则；原理'],
+['principal','adj./n.','主要的；校长'],['dessert','n.','甜点（双 s 是甜点）'],['board','n./v.','板；董事会；登（车船）'],
+['broad','adj.','宽阔的'],['quite','adv.','相当；十分'],['quiet','adj.','安静的'],
+['through','prep.','穿过；通过'],['thorough','adj.','彻底的'],['lose','v.','丢失；输掉'],
+['loose','adj.','松的'],['later','adv./adj.','后来；较晚的'],['latter','adj.','后者的（the latter 后者）'],
+['beside','prep.','在……旁边'],['besides','prep./adv.','除……之外；而且'],['raise','v.','举起；提高；抚养'],
+['rise','v.','上升；起床（不及物）'],['arise','v.','出现；产生']
+]},
+{id:'g14',name:'熟词生义',icon:'🕵️',words:[
+['address','n./v.','演讲；处理（问题）'],['book','v./n.','预订；书'],['charge','v./n.','收费；指控；负责'],
+['figure','n./v.','数字；人物；认为'],['land','v./n.','着陆；获得（工作）'],['mean','adj./v.','吝啬的；卑鄙的；意味着'],
+['observe','v.','观察；遵守'],['practice','n.','练习；惯例；做法'],['present','adj./v.','出席的；现在的；呈现'],
+['reserve','v./n.','预订；保留'],['sound','adj./v.','健全的；合理的；听起来'],['spare','v./adj.','抽出（时间）；备用的'],
+['stand','v./n.','忍受；立场'],['train','v./n.','训练；一系列；火车'],['treat','v.','对待；款待；治疗'],
+['unit','n.','单元；单位'],['will','n.','遗嘱；意愿'],['matter','v./n.','要紧；物质；事情'],
+['mind','v./n.','介意；头脑'],['company','n.','公司；陪伴']
+]},
+{id:'g15',name:'短语动词',icon:'🔗',words:[
+['give up','phr.','放弃'],['put off','phr.','推迟'],['carry out','phr.','执行；实施'],
+['come up with','phr.','想出（主意）'],['look forward to','phr.','期待'],['take on','phr.','承担；呈现'],
+['break down','phr.','出故障；崩溃'],['bring about','phr.','引起；导致'],['get through','phr.','通过；接通电话；熬过'],
+['go through','phr.','经历；仔细检查'],['turn down','phr.','拒绝；调低'],['make up','phr.','编造；组成；化妆'],
+['set off','phr.','出发；引爆'],['run out of','phr.','用完'],['keep up with','phr.','跟上'],
+['look up to','phr.','尊敬'],['put up with','phr.','忍受'],['take up','phr.','占据；开始从事'],
+['figure out','phr.','弄明白'],['hold back','phr.','抑制；退缩']
+]}
+];
+
+var T_GROUPS = THEME.map(function(g, gi){
+  var arr = g.words.map(function(a, i){
+    var w = a[0], t = a[1], m = a[2];
+    var q = Q_MAP[w.toLowerCase()];
+    return {w: w, t: t, m: m, __g: g.id, __k: q ? q.__k : (g.id + ':' + i)};
+  });
+  return {id: g.id, name: g.name, icon: g.icon, words: arr};
+});
+
+/* ============ 状态 ============ */
+var KEY = 'hsen_v2';
+function defState(){ return {cards:{}, days:{}, streak:0, lastDay:'', custom:null, games:{}, tab:'q'}; }
+var S = (function(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var o = JSON.parse(raw); var d = defState(); for(var k in d){ if(!(k in o)) o[k] = d[k]; } return o; }
+  }catch(e){}
+  return defState();
+})();
+var saveTimer = null;
+function save(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  }, 250);
+}
+function flush(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function yestStr(){ var d = new Date(Date.now() - 86400000); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+function allGroups(){
+  var list = Q_GROUPS.concat(T_GROUPS);
+  if(S.custom && S.custom.words && S.custom.words.length){
+    list.unshift({id:'custom', name:S.custom.name || '我的词表', icon:'✏️', words:S.custom.words});
+  }
+  return list;
+}
+function findGroup(id){
+  if(id === '__rev') return window.__fakeGroup || null;
+  var gs = allGroups();
+  for(var i = 0; i < gs.length; i++) if(gs[i].id === id) return gs[i];
+  return null;
+}
+function statusOf(k){ return S.cards[k] || 0; }
+
+/* 取任意一个词组的集合：q / t / all */
+function groupSet(tab){
+  if(tab === 'q') return Q_GROUPS;
+  if(tab === 't') return T_GROUPS;
+  return Q_GROUPS.concat(T_GROUPS);
+}
+
+/* ============ 首页渲染 ============ */
+var CUR_TAB = S.tab || 'q';
+
+var TITLES = [[0,'新手上路'],[100,'词汇学徒'],[500,'词汇猎手'],[1500,'词汇达人'],[2500,'词汇大师'],[3500,'词汇王者']];
+function titleOf(n){
+  var cur = TITLES[0], next = null;
+  for(var i = 0; i < TITLES.length; i++){
+    if(n >= TITLES[i][0]) cur = TITLES[i];
+    else { next = TITLES[i]; break; }
+  }
+  return {cur: cur, next: next};
+}
+
+function renderHome(){
+  var gs = allGroups();
+  var total = 0, mastered = 0, wrongN = 0;
+  gs.forEach(function(g){
+    total += g.words.length;
+    g.words.forEach(function(w){ if(statusOf(w.__k) === 2) mastered++; });
+  });
+  for(var k in S.cards){ if(S.cards[k] === 1) wrongN++; }
+  var todayN = S.days[todayStr()] || 0;
+
+  document.getElementById('stats').innerHTML =
+    '<div class="stat b"><b>' + mastered + '</b><span>掌握/' + total + '</span></div>' +
+    '<div class="stat r"><b>' + wrongN + '</b><span>错词</span></div>' +
+    '<div class="stat"><b>' + todayN + '</b><span>今日背</span></div>' +
+    '<div class="stat g"><b>' + S.streak + '</b><span>连续天</span></div>';
+
+  var tt = titleOf(mastered);
+  document.getElementById('titleBar').innerHTML = '🏅 <b>' + tt.cur[1] + '</b>' +
+    (tt.next ? ' · 再背 <b>' + (tt.next[0] - mastered) + '</b> 个升「' + tt.next[1] + '」' : ' · 最高称号，牛！');
+
+  renderGrid();
+  renderGames();
+
+  var due = 0;
+  gs.forEach(function(g){ g.words.forEach(function(w){ if(statusOf(w.__k) !== 2) due++; }); });
+  document.getElementById('reviewNum').textContent = due + ' 个待复习';
+  document.getElementById('wrongNum').textContent = wrongN + ' 个';
+  document.getElementById('btnWrong').style.opacity = wrongN ? '1' : '.55';
+  flush();
+}
+
+function renderGrid(){
+  var gridEl = document.getElementById('grid');
+  var gamesEl = document.getElementById('games');
+  var toolsEl = document.getElementById('tools');
+  var footEl = document.getElementById('foot');
+
+  if(CUR_TAB === 'g'){
+    gridEl.classList.add('hide');
+    gamesEl.classList.remove('hide');
+    return;
+  }
+  gridEl.classList.remove('hide');
+  gamesEl.classList.add('hide');
+
+  var list = groupSet(CUR_TAB);
+  var html = '';
+  list.forEach(function(g){
+    var done = 0;
+    g.words.forEach(function(w){ if(statusOf(w.__k) === 2) done++; });
+    var pct = g.words.length ? Math.round(done / g.words.length * 100) : 0;
+    var full = g.words.length && done === g.words.length;
+    var sub = CUR_TAB === 'q' ? (g.words.length + ' 词') : g.words.length + ' 词';
+    html += '<button class="gcard' + (full ? ' full' : '') + '" data-g="' + g.id + '">' +
+      '<span class="gi">' + g.icon + '</span>' +
+      '<span class="gn">' + g.name + '</span>' +
+      '<span class="gp"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="gc">' + (full ? '已掌握 ✓' : done + ' / ' + g.words.length) + '</span>' +
+    '</button>';
+  });
+  gridEl.innerHTML = html;
+}
+
+/* ============ 学习逻辑 ============ */
+var cur = {gid:null, queue:[], idx:0, startIdx:0, flipped:false, ok:0, no:0, results:[], open:false};
+var studyEl = document.getElementById('viewStudy');
+var cardEl = document.getElementById('card');
+
+function fitSize(w){
+  var n = w.length;
+  if(n <= 6) return 'clamp(34px,9.5vw,54px)';
+  if(n <= 10) return 'clamp(27px,7.6vw,44px)';
+  if(n <= 16) return 'clamp(21px,5.9vw,34px)';
+  return 'clamp(16px,4.4vw,25px)';
+}
+
+function startGroup(gid, queue){
+  var g = findGroup(gid); if(!g) return;
+  cur.gid = gid;
+  cur.queue = queue || g.words.map(function(_, i){ return i; });
+  cur.idx = 0;
+  if(!queue){
+    for(var i = 0; i < cur.queue.length; i++){
+      if(statusOf(g.words[cur.queue[i]].__k) !== 2){ cur.idx = i; break; }
+    }
+  }
+  cur.startIdx = cur.idx;
+  cur.ok = 0; cur.no = 0; cur.results = [];
+  document.getElementById('gname').textContent = g.name + (CUR_TAB === 't' ? ' · 主题精选' : '');
+  document.getElementById('totNum').textContent = cur.queue.length;
+  studyEl.classList.add('open');
+  cur.open = true;
+  renderCard();
+}
+
+function renderCard(){
+  var g = findGroup(cur.gid);
+  var i = cur.queue[cur.idx];
+  var item = g.words[i];
+  cur.flipped = false;
+  cardEl.classList.remove('flipped');
+
+  document.getElementById('wordEl').textContent = item.w;
+  document.getElementById('wordEl').style.fontSize = fitSize(item.w);
+  document.getElementById('posEl').textContent = item.t || '';
+  document.getElementById('meanEl').innerHTML = item.m + '<span class="w2">' + item.w + '</span>';
+  document.getElementById('curNum').textContent = cur.idx + 1;
+  document.getElementById('progBar').style.width = (cur.idx / cur.queue.length * 100) + '%';
+
+  document.getElementById('btnReveal').classList.remove('hide');
+  document.getElementById('btnYes').classList.add('hide');
+  document.getElementById('btnNo').classList.add('hide');
+}
+
+function flipCard(){
+  if(!cur.open || cur.flipped) return;
+  cur.flipped = true;
+  cardEl.classList.add('flipped');
+  document.getElementById('btnReveal').classList.add('hide');
+  document.getElementById('btnYes').classList.remove('hide');
+  document.getElementById('btnNo').classList.remove('hide');
+  markDay();
+}
+
+function markDay(){
+  var t = todayStr();
+  if(S.lastDay === t) return;
+  S.streak = (S.lastDay === yestStr()) ? ((S.streak || 0) + 1) : 1;
+  S.lastDay = t;
+}
+
+function answer(known){
+  if(!cur.open || !cur.flipped) return;
+  var g = findGroup(cur.gid);
+  var i = cur.queue[cur.idx];
+  var item = g.words[i];
+  cur.results[cur.idx] = known;
+  if(known){ cur.ok++; } else { cur.no++; }
+  S.cards[item.__k] = known ? 2 : 1;
+  S.days[todayStr()] = (S.days[todayStr()] || 0) + 1;
+  save();
+
+  if(cur.idx >= cur.queue.length - 1){ showResult(); return; }
+
+  cardEl.classList.add('fade');
+  setTimeout(function(){
+    cur.idx++;
+    renderCard();
+    cardEl.classList.remove('fade');
+  }, 130);
+}
+
+function showResult(){
+  document.getElementById('progBar').style.width = '100%';
+  var ok = cur.ok, no = cur.no;
+  var noIdxs = [];
+  for(var k = (cur.startIdx || 0); k < cur.queue.length; k++){
+    if(!cur.results[k]) noIdxs.push(cur.queue[k]);
+  }
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="res-emoji">' + (no === 0 ? '🎉' : (no <= 5 ? '💪' : '📖')) + '</div>' +
+    '<h2>这一组过完了</h2>' +
+    '<p class="hint" style="margin:-2px 0 0">本轮过了 ' + (ok + no) + ' 个</p>' +
+    '<div class="res-nums">' +
+      '<div><b style="color:var(--green)">' + ok + '</b><span>认识</span></div>' +
+      '<div><b style="color:var(--red)">' + no + '</b><span>不认识</span></div>' +
+    '</div>' +
+    (noIdxs.length ? '<button class="btn primary wide" id="againNo">只练不认识的那 ' + noIdxs.length + ' 个</button>' : '') +
+    '<button class="btn ghost wide" id="againAll">这一组从头再来</button>' +
+    '<button class="btn ghost wide" id="toHome">回首页</button>';
+  var ov = document.getElementById('overlay');
+  ov.classList.add('show', 'locked');
+
+  if(noIdxs.length) document.getElementById('againNo').onclick = function(){ closeOverlay(); startGroup(cur.gid, noIdxs); };
+  document.getElementById('againAll').onclick = function(){ closeOverlay(); startGroup(cur.gid, null); };
+  document.getElementById('toHome').onclick = function(){ closeOverlay(); closeStudy(); };
+}
+
+function closeStudy(){
+  cur.open = false;
+  studyEl.classList.remove('open');
+  renderHome();
+}
+function closeOverlay(){
+  var ov = document.getElementById('overlay');
+  ov.classList.remove('show');
+  ov.classList.remove('locked');
+}
+
+/* ============ 交互绑定 ============ */
+document.getElementById('grid').addEventListener('click', function(e){
+  var el = e.target.closest('.gcard');
+  if(!el) return;
+  startGroup(el.getAttribute('data-g'), null);
+});
+
+cardEl.addEventListener('click', flipCard);
+document.getElementById('btnReveal').addEventListener('click', function(e){ e.stopPropagation(); flipCard(); });
+document.getElementById('btnYes').addEventListener('click', function(){ answer(true); });
+document.getElementById('btnNo').addEventListener('click', function(){ answer(false); });
+document.getElementById('btnBack').addEventListener('click', closeStudy);
+
+/* ============ 发音：iOS/微信 手势解锁 + 无语音包时在线兜底 ============ */
+var voices = [], audioUnlocked = false;
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){ voices = []; }
+  if(window.speechSynthesis.addEventListener){
+    window.speechSynthesis.addEventListener('voiceschanged', function(){
+      try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){}
+    });
+  }
+}
+loadVoices();
+function englishVoice(){
+  for(var i = 0; i < voices.length; i++){ if(/^en[-_](US|GB|AU)/i.test(voices[i].lang)) return voices[i]; }
+  for(var j = 0; j < voices.length; j++){ if(/^en/i.test(voices[j].lang)) return voices[j]; }
+  return null;
+}
+/* iPhone / 微信：第一次必须由用户手势解锁音频，否则后面的自动播放会被静默拦掉 */
+function unlockAudio(){
+  if(audioUnlocked) return;
+  audioUnlocked = true;
+  try{
+    var u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; u.lang = 'en-US';
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+  try{
+    var a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YQAAAAA=');
+    a.play().catch(function(){});
+  }catch(e){}
+}
+['touchstart','touchend','click','keydown'].forEach(function(ev){
+  document.addEventListener(ev, unlockAudio, {passive: true});
+});
+
+var onlineAudio = null;
+function speakOnline(text){
+  var urls = [
+    'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(text),
+    'https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text=' + encodeURIComponent(text)
+  ];
+  var i = 0;
+  function tryNext(){
+    if(i >= urls.length) return;
+    try{
+      var a = new Audio(urls[i++]);
+      onlineAudio = a;
+      a.onerror = tryNext;
+      a.play().catch(tryNext);
+    }catch(e){ tryNext(); }
+  }
+  try{ if(onlineAudio) onlineAudio.pause(); }catch(e){}
+  tryNext();
+}
+
+function speak(text, rate){
+  if(!text) return;
+  text = String(text).trim();
+  if(!text) return;
+  if(!voices.length){ try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){} }
+  var v = ('speechSynthesis' in window) ? englishVoice() : null;
+  if(v){
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = v.lang || 'en-US'; u.rate = rate || 0.85; u.pitch = 1; u.voice = v;
+      var started = false;
+      u.onstart = function(){ started = true; };
+      u.onerror = function(){ if(!started) speakOnline(text); };
+      window.speechSynthesis.speak(u);
+      setTimeout(function(){ if(!started) speakOnline(text); }, 900);
+      return;
+    }catch(e){}
+  }
+  speakOnline(text);
+}
+if(!('speechSynthesis' in window)){
+  var _s1 = document.getElementById('btnSpeak'), _s2 = document.getElementById('btnSpeak2');
+  if(_s1) _s1.classList.add('hide');
+  if(_s2) _s2.classList.add('hide');
+}
+function speakCurrent(){
+  var g = findGroup(cur.gid); if(!g) return;
+  speak(g.words[cur.queue[cur.idx]].w);
+}
+document.getElementById('btnSpeak').addEventListener('click', function(e){ e.stopPropagation(); speakCurrent(); });
+document.getElementById('btnSpeak2').addEventListener('click', function(e){ e.stopPropagation(); speakCurrent(); });
+
+/* 键盘 */
+document.addEventListener('keydown', function(e){
+  if(cur.open){
+    if(document.getElementById('overlay').classList.contains('show')) return;
+    if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if(!cur.flipped) flipCard(); }
+    else if(e.code === 'ArrowRight'){ if(cur.flipped) answer(true); }
+    else if(e.code === 'ArrowLeft'){ if(cur.flipped) answer(false); }
+    else if(e.code === 'Escape'){ closeStudy(); }
+  }
+});
+
+/* ============ 混合复习 / 错词本 ============ */
+document.getElementById('btnReview').addEventListener('click', function(){
+  var pool = [];
+  allGroups().forEach(function(g){
+    g.words.forEach(function(w){ if(statusOf(w.__k) !== 2) pool.push(w); });
+  });
+  if(!pool.length){ alert('全部词都已经掌握了，去逐个单元再过一遍吧～'); return; }
+  for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  pool = pool.slice(0, 20);
+  window.__fakeGroup = {id:'__rev', name:'混合复习', icon:'🔁', words:pool};
+  startGroup('__rev', pool.map(function(_, i){ return i; }));
+});
+
+document.getElementById('btnWrong').addEventListener('click', function(){
+  var items = [];
+  allGroups().forEach(function(g){
+    g.words.forEach(function(w){ if(statusOf(w.__k) === 1) items.push(w); });
+  });
+  if(!items.length){ alert('现在还没有错词～ 背的时候点「不认识」，就会收进来。'); return; }
+  window.__fakeGroup = {id:'__rev', name:'错词本', icon:'❌', words:items};
+  startGroup('__rev', items.map(function(_, i){ return i; }));
+});
+
+/* ============ Tab ============ */
+Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(btn){
+  btn.addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    CUR_TAB = btn.getAttribute('data-tab');
+    S.tab = CUR_TAB; save();
+    renderGrid();
+  });
+});
+(function initTab(){
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
+    if(b.getAttribute('data-tab') === CUR_TAB) b.classList.add('on'); else b.classList.remove('on');
+  });
+})();
+
+/* ============ 趣味玩法 ============ */
+var GAMES = [
+  {id:'sprint', name:'极速冲刺', desc:'60 秒抢答，连击加分，错一个扣 3 秒', icon:'⚡', bg:'rgba(245,165,36,.13)', color:'#f5a524'},
+  {id:'spell', name:'拼写挑战', desc:'听发音看中文，把字母拼回单词', icon:'✍️', bg:'rgba(47,111,237,.12)', color:'#2f6fed'},
+  {id:'match', name:'配对消除', desc:'中英配对，六对一轮，越快越好', icon:'🧩', bg:'rgba(18,185,129,.13)', color:'#12b981'},
+  {id:'listen', name:'听音辨词', desc:'只听发音，四选一挑出对应单词', icon:'🎧', bg:'rgba(155,89,182,.13)', color:'#9b59b6'}
+];
+
+function renderGames(){
+  var el = document.getElementById('games');
+  var S_ = S.games || {};
+  var html = '<div class="games">';
+  GAMES.forEach(function(g){
+    var best = (S_[g.id] && S_[g.id].best) || 0;
+    var plays = (S_[g.id] && S_[g.id].plays) || 0;
+    html += '<button class="gm" data-game="' + g.id + '">' +
+      '<span class="gm-ico" style="background:' + g.bg + ';color:' + g.color + '">' + g.icon + '</span>' +
+      '<span class="gm-t"><b>' + g.name + '</b><span>' + g.desc + '</span></span>' +
+      '<span class="gm-best">' + (plays ? '最好 ' + best : '还没玩') + '</span>' +
+    '</button>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+document.getElementById('games').addEventListener('click', function(e){
+  var el = e.target.closest('.gm');
+  if(!el) return;
+  startGame(el.getAttribute('data-game'));
+});
+
+/* 通用：抽词 */
+function pickWords(n, filter){
+  var pool = ALL_Q.slice();
+  if(filter) pool = pool.filter(filter);
+  for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  return pool.slice(0, n);
+}
+function shuffle(a){
+  for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function bumpBest(gid, score){
+  if(!S.games) S.games = {};
+  if(!S.games[gid]) S.games[gid] = {best:0, plays:0};
+  S.games[gid].plays = (S.games[gid].plays || 0) + 1;
+  var isBest = score > (S.games[gid].best || 0);
+  if(isBest) S.games[gid].best = score;
+  flush();
+  return isBest;
+}
+
+var gameEl = document.getElementById('viewGame');
+var G = {type:null, timer:null, data:{}};
+
+function openGameShell(title){
+  document.getElementById('gTitle').textContent = title;
+  document.getElementById('gStat').textContent = '';
+  document.getElementById('gTimer').classList.add('hide');
+  document.getElementById('gFoot').innerHTML = '';
+  document.getElementById('gBody').className = 'gbody center';
+  document.getElementById('gBody').innerHTML = '';
+  gameEl.classList.add('open');
+}
+function closeGame(){
+  if(G.timer){ clearInterval(G.timer); G.timer = null; }
+  G.type = null;
+  gameEl.classList.remove('open');
+  renderHome();
+}
+document.getElementById('gBack').addEventListener('click', function(){
+  if(G.type){ if(confirm('现在退出这局？')) closeGame(); else return; }
+  else closeGame();
+});
+
+function startGame(id){
+  G.type = id;
+  if(id === 'sprint') startSprint();
+  else if(id === 'spell') startSpell();
+  else if(id === 'match') startMatch();
+  else if(id === 'listen') startListen();
+}
+
+/* ---------- 玩法1：极速冲刺 ---------- */
+function startSprint(){
+  openGameShell('⚡ 极速冲刺');
+  document.getElementById('gTimer').classList.remove('hide');
+  var d = G.data = {time:60, score:0, combo:0, maxCombo:0, q:null, n:0};
+  renderSprintHud();
+  nextSprint();
+  if(G.timer) clearInterval(G.timer);
+  G.timer = setInterval(function(){
+    d.time -= 0.1;
+    if(d.time <= 0){ d.time = 0; renderSprintHud(); endSprint(); return; }
+    renderSprintHud();
+  }, 100);
+}
+function renderSprintHud(){
+  var d = G.data;
+  document.getElementById('gStat').textContent = d.score + ' 分';
+  document.getElementById('gTimerBar').style.width = (d.time / 60 * 100) + '%';
+  var c = document.getElementById('gCombo');
+  if(d.combo >= 3){ c.textContent = '🔥 连击 ×' + d.combo; c.classList.add('show'); }
+  else c.classList.remove('show');
+}
+function nextSprint(){
+  var d = G.data;
+  var arr = pickWords(4, function(w){ return w.m && w.m.length <= 30; });
+  var right = arr[0];
+  d.q = right;
+  d.n++;
+  var opts = shuffle(arr.slice());
+  var body = document.getElementById('gBody');
+  body.className = 'gbody';
+  body.innerHTML = '<div class="qhead">选出正确的中文意思</div>' +
+    '<div class="qword">' + right.w + '</div>' +
+    '<div class="qpos">' + (right.t || '') + '</div>' +
+    '<div class="opts" id="opts">' +
+      opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '" data-ok="' + (o === right ? 1 : 0) + '">' + o.m + '</button>'; }).join('') +
+    '</div>';
+  Array.prototype.forEach.call(body.querySelectorAll('.opt'), function(b){
+    b.addEventListener('click', function(){
+      if(d.locked) return;
+      var ok = b.getAttribute('data-ok') === '1';
+      if(ok){
+        b.classList.add('right');
+        d.combo++;
+        d.maxCombo = Math.max(d.maxCombo, d.combo);
+        d.score += 1 + Math.floor(d.combo / 3);
+        renderSprintHud();
+        setTimeout(function(){ if(G.data.time > 0) nextSprint(); }, 260);
+      }else{
+        b.classList.add('wrong');
+        d.combo = 0;
+        d.time = Math.max(0, d.time - 3);
+        renderSprintHud();
+        Array.prototype.forEach.call(body.querySelectorAll('.opt'), function(x){
+          if(x.getAttribute('data-ok') === '1') x.classList.add('right');
+        });
+        d.locked = true;
+        setTimeout(function(){ d.locked = false; if(G.data.time > 0) nextSprint(); }, 700);
+      }
+    });
+  });
+  d.locked = false;
+}
+function endSprint(){
+  if(G.timer){ clearInterval(G.timer); G.timer = null; }
+  var d = G.data;
+  var best = bumpBest('sprint', d.score);
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="res-emoji">' + (d.score >= 25 ? '🏆' : d.score >= 15 ? '🔥' : '⚡') + '</div>' +
+    '<h2>时间到</h2>' +
+    '<div class="res-nums">' +
+      '<div><b style="color:var(--blue)">' + d.score + '</b><span>本轮得分</span></div>' +
+      '<div><b style="color:var(--gold)">' + d.maxCombo + '</b><span>最高连击</span></div>' +
+    '</div>' +
+    (best ? '<p class="hint" style="color:var(--gold);font-weight:600">🎉 新纪录！</p>' : '<p class="hint">历史最好：' + (S.games.sprint.best || 0) + ' 分</p>') +
+    '<button class="btn primary wide" id="againGame">再冲一局</button>' +
+    '<button class="btn ghost wide" id="toHome2">回首页</button>';
+  var ov = document.getElementById('overlay');
+  ov.classList.add('show', 'locked');
+  document.getElementById('againGame').onclick = function(){ closeOverlay(); startSprint(); };
+  document.getElementById('toHome2').onclick = function(){ closeOverlay(); closeGame(); };
+}
+
+/* ---------- 玩法2：拼写挑战 ---------- */
+function startSpell(){
+  openGameShell('✍️ 拼写挑战');
+  var d = G.data = {idx:0, total:6, startAt:Date.now(), cur:null, typed:[], pool:null};
+  d.pool = pickWords(6, function(w){ return /^[a-zA-Z]{3,12}$/.test(w.w) && w.m.length <= 26; });
+  if(!d.pool.length){ alert('词不够，先背几个词再来～'); closeGame(); return; }
+  d.total = d.pool.length;
+  nextSpell();
+}
+function nextSpell(){
+  var d = G.data;
+  if(d.idx >= d.total){ endSpell(); return; }
+  var item = d.pool[d.idx];
+  d.cur = item;
+  d.typed = [];
+  d.errCount = 0;
+  var letters = item.w.toLowerCase().split('');
+  var pool = letters.slice();
+  var alphabet = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  var extra = 2;
+  while(extra > 0){
+    var c = alphabet[Math.floor(Math.random() * 26)];
+    pool.push(c); extra--;
+  }
+  shuffle(pool);
+  d.poolLetters = pool;
+
+  document.getElementById('gStat').textContent = (d.idx + 1) + '/' + d.total;
+  var body = document.getElementById('gBody');
+  body.className = 'gbody';
+  body.innerHTML =
+    '<div class="qhead">听发音 · 看中文 · 拼出单词（' + item.w.length + ' 个字母）</div>' +
+    '<div class="qword" style="font-size:clamp(20px,5.6vw,28px);margin-top:6px">' + item.m + '</div>' +
+    '<div class="qpos">' + (item.t || '') + '</div>' +
+    '<button class="bigspk" id="spkBtn" style="width:78px;height:78px;font-size:32px;margin:0 auto 18px">🔊</button>' +
+    '<div class="slots" id="slots"></div>' +
+    '<div class="letters" id="letters"></div>';
+  speak(item.w);
+  renderSpellSlots();
+  var lettersEl = document.getElementById('letters');
+  lettersEl.innerHTML = pool.map(function(c, i){
+    return '<button class="lt" data-i="' + i + '">' + c + '</button>';
+  }).join('');
+  document.getElementById('spkBtn').onclick = function(){ speak(item.w); };
+  lettersEl.addEventListener('click', function(e){
+    var b = e.target.closest('.lt');
+    if(!b || b.classList.contains('used')) return;
+    b.classList.add('used');
+    d.typed.push({ch: b.textContent, i: parseInt(b.getAttribute('data-i'), 10)});
+    renderSpellSlots();
+    if(d.typed.length === item.w.length) checkSpell();
+  });
+  var backBtn = document.createElement('button');
+  backBtn.textContent = '退一个';
+  backBtn.style.cssText = 'flex:none;font:inherit;font-size:13.5px;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 0;margin:8px auto 16px;width:112px;display:block;cursor:pointer';
+  backBtn.onclick = function(){
+    var last = d.typed.pop();
+    if(last){
+      var el = lettersEl.querySelector('.lt[data-i="' + last.i + '"]');
+      if(el) el.classList.remove('used');
+      renderSpellSlots();
+    }
+  };
+  body.appendChild(backBtn);
+}
+function renderSpellSlots(){
+  var d = G.data;
+  var n = d.cur.w.length;
+  var html = '';
+  for(var i = 0; i < n; i++){
+    html += '<div class="slot' + (d.typed[i] ? ' filled' : '') + '">' + (d.typed[i] ? d.typed[i].ch : '') + '</div>';
+  }
+  var el = document.getElementById('slots');
+  el.className = 'slots';
+  el.innerHTML = html;
+}
+function checkSpell(){
+  var d = G.data;
+  var typed = d.typed.map(function(x){ return x.ch; }).join('');
+  var el = document.getElementById('slots');
+  if(typed.toLowerCase() === d.cur.w.toLowerCase()){
+    el.classList.add('ok');
+    S.cards[d.cur.__k] = 2;
+    S.days[todayStr()] = (S.days[todayStr()] || 0) + 1;
+    save();
+    setTimeout(function(){ d.idx++; nextSpell(); }, 520);
+  }else{
+    d.errCount = (d.errCount || 0) + 1;
+    el.classList.add('bad');
+    setTimeout(function(){
+      el.classList.remove('bad');
+      d.typed = [];
+      Array.prototype.forEach.call(document.querySelectorAll('#letters .lt'), function(b){ b.classList.remove('used'); });
+      renderSpellSlots();
+      if(d.errCount >= 3) revealSpell();
+    }, 700);
+  }
+}
+function revealSpell(){
+  var d = G.data;
+  var sl = document.getElementById('slots');
+  sl.className = 'slots';
+  sl.innerHTML = '<div style="font-size:22px;font-weight:700;letter-spacing:1.5px;color:var(--blue)">' + d.cur.w + '</div>';
+  var lb = document.getElementById('letters');
+  if(lb) lb.style.pointerEvents = 'none';
+  S.cards[d.cur.__k] = 1;
+  save();
+  speak(d.cur.w);
+  var nx = document.createElement('button');
+  nx.textContent = '认一下，下一个 →';
+  nx.style.cssText = 'flex:none;font:inherit;font-size:14px;color:#fff;background:linear-gradient(135deg,#4b86ff,#2f6fed);border:none;border-radius:13px;padding:13px 22px;margin:6px auto 16px;display:block;cursor:pointer';
+  nx.onclick = function(){ d.idx++; nextSpell(); };
+  document.getElementById('gBody').appendChild(nx);
+}
+function endSpell(){
+  var d = G.data;
+  var sec = Math.round((Date.now() - d.startAt) / 1000);
+  var score = Math.max(0, 100 - sec);
+  var best = bumpBest('spell', score);
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="res-emoji">✍️</div>' +
+    '<h2>拼完了！</h2>' +
+    '<div class="res-nums">' +
+      '<div><b style="color:var(--blue)">' + d.total + '</b><span>拼对个数</span></div>' +
+      '<div><b style="color:var(--green)">' + sec + 's</b><span>用时</span></div>' +
+    '</div>' +
+    (best ? '<p class="hint" style="color:var(--gold);font-weight:600">🎉 最快新纪录！</p>' : '') +
+    '<button class="btn primary wide" id="againGame">再来一轮</button>' +
+    '<button class="btn ghost wide" id="toHome2">回首页</button>';
+  var ov = document.getElementById('overlay');
+  ov.classList.add('show', 'locked');
+  document.getElementById('againGame').onclick = function(){ closeOverlay(); startSpell(); };
+  document.getElementById('toHome2').onclick = function(){ closeOverlay(); closeGame(); };
+}
+
+/* ---------- 玩法3：配对消除 ---------- */
+function startMatch(){
+  openGameShell('🧩 配对消除');
+  var d = G.data = {pairs:6, sel:null, matched:0, startAt:Date.now(), cards:[]};
+  var items = pickWords(6, function(w){ return w.m.length <= 16 && w.w.length <= 12; });
+  d.pairs = items.length;
+  d.startAt = Date.now();
+  d.matched = 0; d.sel = null;
+  d.cards = [];
+  items.forEach(function(it, i){
+    d.cards.push({type:'en', text:it.w, pid:i, k:it.__k});
+    d.cards.push({type:'zh', text:it.m, pid:i, k:it.__k});
+  });
+  shuffle(d.cards);
+  document.getElementById('gBody').className = 'gbody';
+  document.getElementById('gBody').innerHTML = '<div class="qhead">点一个英文、再点它的中文，配对成功就消掉</div><div class="match" id="matchBox"></div>';
+  renderMatch();
+  if(G.timer) clearInterval(G.timer);
+  G.timer = setInterval(function(){
+    var sec = Math.floor((Date.now() - d.startAt) / 1000);
+    document.getElementById('gStat').textContent = sec + 's';
+  }, 200);
+}
+function renderMatch(){
+  var d = G.data;
+  var html = '';
+  d.cards.forEach(function(c, i){
+    html += '<button class="mt' + (c.type === 'en' ? ' en' : '') + (c.done ? ' done' : '') + (d.sel === i ? ' sel' : '') + '" data-i="' + i + '">' + c.text + '</button>';
+  });
+  document.getElementById('matchBox').innerHTML = html;
+}
+document.getElementById('viewGame').addEventListener('click', function(e){
+  if(G.type !== 'match') return;
+  var b = e.target.closest('.mt');
+  if(!b) return;
+  var d = G.data;
+  var i = parseInt(b.getAttribute('data-i'), 10);
+  var card = d.cards[i];
+  if(card.done) return;
+  if(d.sel === null){ d.sel = i; renderMatch(); return; }
+  if(d.sel === i){ d.sel = null; renderMatch(); return; }
+  var a = d.cards[d.sel];
+  if(a.type === card.type){ d.sel = i; renderMatch(); return; }
+  if(a.pid === card.pid){
+    a.done = true; card.done = true;
+    d.sel = null; d.matched++;
+    S.cards[a.k] = 2;
+    save();
+    renderMatch();
+    if(d.matched >= d.pairs) endMatch();
+  }else{
+    var first = d.sel;
+    d.sel = null;
+    renderMatch();
+    var el1 = document.querySelector('.mt[data-i="' + first + '"]');
+    var el2 = document.querySelector('.mt[data-i="' + i + '"]');
+    if(el1) el1.classList.add('bad');
+    if(el2) el2.classList.add('bad');
+    setTimeout(function(){ if(el1) el1.classList.remove('bad'); if(el2) el2.classList.remove('bad'); }, 400);
+  }
+});
+function endMatch(){
+  if(G.timer){ clearInterval(G.timer); G.timer = null; }
+  var d = G.data;
+  var sec = Math.round((Date.now() - d.startAt) / 1000);
+  var score = Math.max(0, 200 - sec * 2);
+  var best = bumpBest('match', score);
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="res-emoji">🧩</div>' +
+    '<h2>全部消完！</h2>' +
+    '<div class="res-nums">' +
+      '<div><b style="color:var(--green)">' + d.pairs + '</b><span>配对成功</span></div>' +
+      '<div><b style="color:var(--blue)">' + sec + 's</b><span>用时</span></div>' +
+    '</div>' +
+    (best ? '<p class="hint" style="color:var(--gold);font-weight:600">🎉 最快新纪录！</p>' : '') +
+    '<button class="btn primary wide" id="againGame">再来一轮</button>' +
+    '<button class="btn ghost wide" id="toHome2">回首页</button>';
+  var ov = document.getElementById('overlay');
+  ov.classList.add('show', 'locked');
+  document.getElementById('againGame').onclick = function(){ closeOverlay(); startMatch(); };
+  document.getElementById('toHome2').onclick = function(){ closeOverlay(); closeGame(); };
+}
+
+/* ---------- 玩法4：听音辨词 ---------- */
+function startListen(){
+  openGameShell('🎧 听音辨词');
+  var d = G.data = {idx:0, total:10, score:0, cur:null, locked:false};
+  d.pool = pickWords(10, function(w){ return /^[a-zA-Z]{3,14}$/.test(w.w); });
+  d.total = d.pool.length;
+  nextListen();
+}
+function nextListen(){
+  var d = G.data;
+  if(d.idx >= d.total){ endListen(); return; }
+  var right = d.pool[d.idx];
+  d.cur = right;
+  var others = pickWords(3, function(w){ return w.w !== right.w && Math.abs(w.w.length - right.w.length) <= 4; });
+  var opts = shuffle([right].concat(others));
+  document.getElementById('gStat').textContent = (d.idx + 1) + '/' + d.total;
+  var body = document.getElementById('gBody');
+  body.className = 'gbody center';
+  body.innerHTML =
+    '<div class="qhead">听发音，选出对应的单词</div>' +
+    '<button class="bigspk" id="spkBtn">🔊</button>' +
+    '<div class="opts" id="opts">' +
+      opts.map(function(o, i){ return '<button class="opt" data-ok="' + (o === right ? 1 : 0) + '" style="text-align:center;font-size:16px;font-weight:600">' + o.w + '</button>'; }).join('') +
+    '</div>';
+  speak(right.w);
+  document.getElementById('spkBtn').onclick = function(){ speak(right.w); };
+  d.locked = false;
+  Array.prototype.forEach.call(body.querySelectorAll('.opt'), function(b){
+    b.addEventListener('click', function(){
+      if(d.locked) return;
+      d.locked = true;
+      if(b.getAttribute('data-ok') === '1'){
+        b.classList.add('right');
+        d.score++;
+        setTimeout(function(){ d.idx++; nextListen(); }, 420);
+      }else{
+        b.classList.add('wrong');
+        Array.prototype.forEach.call(body.querySelectorAll('.opt'), function(x){
+          if(x.getAttribute('data-ok') === '1') x.classList.add('right');
+        });
+        setTimeout(function(){ d.idx++; nextListen(); }, 900);
+      }
+    });
+  });
+}
+function endListen(){
+  var d = G.data;
+  var best = bumpBest('listen', d.score);
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<div class="res-emoji">' + (d.score >= 9 ? '🏆' : '🎧') + '</div>' +
+    '<h2>听完了</h2>' +
+    '<div class="res-nums">' +
+      '<div><b style="color:var(--blue)">' + d.score + '</b><span>答对 / ' + d.total + '</span></div>' +
+    '</div>' +
+    (best ? '<p class="hint" style="color:var(--gold);font-weight:600">🎉 新纪录！</p>' : '') +
+    '<button class="btn primary wide" id="againGame">再来十题</button>' +
+    '<button class="btn ghost wide" id="toHome2">回首页</button>';
+  var ov = document.getElementById('overlay');
+  ov.classList.add('show', 'locked');
+  document.getElementById('againGame').onclick = function(){ closeOverlay(); startListen(); };
+  document.getElementById('toHome2').onclick = function(){ closeOverlay(); closeGame(); };
+}
+
+/* ============ 导入词表 ============ */
+document.getElementById('btnImport').addEventListener('click', function(){
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<h2>导入自己的词表</h2>' +
+    '<p class="hint">一行一个，英文和中文之间用空格或逗号隔开<br>' +
+    '<code>curriculum 课程</code> · <code>give up,放弃</code></p>' +
+    '<textarea id="impText" placeholder="curriculum 课程；全部课程&#10;give up 放弃&#10;look forward to 期待&#10;……（从课本单词表直接复制进来也行）"></textarea>' +
+    '<div class="imp-info" id="impInfo"></div>' +
+    '<div class="row"><button class="btn ghost" id="impCancel">取消</button><button class="btn primary" id="impOk">导入</button></div>';
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('impCancel').onclick = closeOverlay;
+  document.getElementById('impText').addEventListener('input', function(){
+    var r = parseList(this.value);
+    var info = document.getElementById('impInfo');
+    if(!this.value.trim()){ info.textContent = ''; info.className = 'imp-info'; return; }
+    if(r.words.length){ info.textContent = '识别到 ' + r.words.length + ' 个词' + (r.bad ? '，' + r.bad + ' 行没看懂会跳过' : ''); info.className = 'imp-info ok'; }
+    else { info.textContent = '没识别出词条，检查一下格式'; info.className = 'imp-info err'; }
+  });
+  document.getElementById('impOk').onclick = function(){
+    var r = parseList(document.getElementById('impText').value);
+    if(!r.words.length){ alert('没有识别到词条'); return; }
+    r.words.forEach(function(w, i){ w.__k = 'custom:' + i; w.__g = 'custom'; });
+    S.custom = {name:'我的词表', words:r.words};
+    flush(); closeOverlay(); renderHome();
+    alert('导入成功，共 ' + r.words.length + ' 个词，已出现在首页最前面');
+  };
+});
+function parseList(text){
+  var lines = text.split(/\r?\n/);
+  var words = [], bad = 0;
+  lines.forEach(function(line){
+    line = line.trim();
+    if(!line || line.charAt(0) === '#') return;
+    var w = '', m = '';
+    var m1 = line.match(/^(.+?)[\t,，|；;]+(.+)$/);
+    if(m1){ w = m1[1].trim(); m = m1[2].trim(); }
+    else{
+      var m2 = line.match(/^([^\u4e00-\u9fa5]+?)\s+([\u4e00-\u9fa5\u3000-\u303f].*)$/);
+      if(m2){ w = m2[1].trim(); m = m2[2].trim(); }
+      else { bad++; return; }
+    }
+    if(w && m) words.push({w:w, t:'', m:m}); else bad++;
+  });
+  return {words:words, bad:bad};
+}
+
+/* ============ 清空进度 ============ */
+/* ============ 进度导出 / 导入（iPhone 上 Safari 会清理站点数据，务必定期导出） ============ */
+document.getElementById('btnSaveFile').addEventListener('click', function(){
+  try{
+    flush();
+    var blob = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '英语背诵进度_' + todayStr() + '.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+      alert('已生成进度文件。\n\niPhone 上会弹出「存储到文件」，选「我的 iPhone」存一下就行。\n以后换手机，用「导入背诵进度」选这个文件即可恢复。');
+    }
+  }catch(e){ alert('导出失败：' + e.message); }
+});
+document.getElementById('btnLoadFile').addEventListener('click', function(){
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.onchange = function(){
+    var f = inp.files && inp.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        var o = JSON.parse(rd.result);
+        if(!o || typeof o.cards !== 'object') throw new Error('不是这个工具的进度文件');
+        if(!confirm('导入会覆盖现在的进度，继续？')) return;
+        S = o;
+        var d = defState(); for(var k in d){ if(!(k in S)) S[k] = d[k]; }
+        flush(); renderHome(); alert('导入完成');
+      }catch(err){ alert('导入失败：' + err.message); }
+    };
+    rd.readAsText(f, 'utf-8');
+  };
+  inp.click();
+});
+
+/* 提示：iPhone Safari 里可以"添加到主屏幕"，用起来像 App */
+(function iosTip(){
+  try{
+    var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var standalone = window.navigator.standalone === true;
+    var bar = document.getElementById('iosTip');
+    if(!bar) return;
+    if(isIOS && !standalone && !localStorage.getItem('hsen_ios_tip_done')){
+      bar.classList.remove('hide');
+      document.getElementById('iosTipClose').onclick = function(){
+        try{ localStorage.setItem('hsen_ios_tip_done','1'); }catch(e){}
+        bar.classList.add('hide');
+      };
+    }
+  }catch(e){}
+})();
+
+document.getElementById('btnReset').addEventListener('click', function(){
+  var m = document.getElementById('modal');
+  m.innerHTML =
+    '<h2>清空背诵进度？</h2>' +
+    '<p class="hint">已掌握、错词、连续天数、玩法纪录都会归零，<br>导入的自定义词表也会一起清掉。不能恢复。</p>' +
+    '<div class="row"><button class="btn ghost" id="rCancel">先不清</button><button class="btn primary" id="rOk" style="background:linear-gradient(135deg,#ff6f63,#ef4a3f)">确定清空</button></div>';
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('rCancel').onclick = closeOverlay;
+  document.getElementById('rOk').onclick = function(){
+    S = defState(); flush(); closeOverlay(); renderHome();
+  };
+});
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target === this && !this.classList.contains('locked')) closeOverlay();
+});
+
+/* 离开页面时落盘 */
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', function(){ if(document.hidden) flush(); });
+
+/* ============ 启动 ============ */
+renderHome();
+
+/* ============ PWA 离线缓存 ============
+   只在 http/https 下注册；file:// 打开（微信转发、文件App预览）时自动跳过，
+   那条路径本来就没法装主屏，不影响功能。装到主屏后整页进 Cache，飞行模式照跑。 */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* 静默失败，不打扰用户 */ });
+  });
+}
+</script>
+</body>
+</html>
