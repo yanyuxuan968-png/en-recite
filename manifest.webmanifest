@@ -1,7 +1,7 @@
 {
-  "name": "高中英语背诵",
+  "name": "高中英语背诵 · 3500 词",
   "short_name": "英语背诵",
-  "description": "高考 3500 词 · 翻面自评 · 四种趣味玩法（离线可用）",
+  "description": "高考 3500 词 · 翻面自评 · 四种趣味玩法（装到主屏后离线可用）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

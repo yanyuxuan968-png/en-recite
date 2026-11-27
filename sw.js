@@ -1,7 +1,9 @@
-/* 高中英语背诵 · Service Worker
-   策略：静态内容全缓存，页面走「缓存优先 + 后台更新」——
-        断网秒开，联网时静默换新版。改内容只需把 CACHE 版本号 +1。 */
-const CACHE = 'en-rec-v1';
+/* Service Worker · en-rec-v2
+   策略：静态内容全缓存，页面「缓存优先 + 后台更新」——断网秒开，联网时静默换新版。
+   改内容：cacheVer 加 1 再推，手机上会自动换新。 */
+const CACHE = 'en-rec-v2';
+const PREFIX = 'en-rec-';
+const SCOPE = self.registration.scope;
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -17,8 +19,10 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
-                             .map(function (k) { return caches.delete(k); }));
+      return Promise.all(
+        keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; })
+            .map(function (k) { return caches.delete(k); })
+      );
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -26,9 +30,12 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (req.url.indexOf(SCOPE) !== 0) return;   // 不越界管别的子应用
 
-  // 页面导航：有缓存立刻给（离线秒开），同时后台拉新的塞进缓存
+  // 页面导航：只接管本应用入口页，其余导航交回网络
   if (req.mode === 'navigate') {
+    const entry = SCOPE + 'index.html';
+    if (req.url !== entry && req.url !== SCOPE) return;
     e.respondWith(
       caches.match('./index.html').then(function (hit) {
         const net = fetch(req).then(function (res) {
@@ -56,9 +63,7 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () {
-        return new Response('', { status: 504 });
-      });
+      }).catch(function () { return new Response('', { status: 504 }); });
     })
   );
 });
