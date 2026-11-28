@@ -240,7 +240,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .ebrow .ev{width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
 
 /* 弹层 & toast */
-.ov{position:fixed;inset:0;z-index:60;background:rgba(8,16,30,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}
+.ov{position:fixed;inset:0;z-index:300;background:rgba(8,16,30,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}
 .ov.show{display:flex}
 .md{width:100%;max-width:400px;max-height:84vh;overflow:auto;background:var(--card);border-radius:20px;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .18s ease}
 @keyframes pop{from{transform:scale(.96) translateY(8px)}to{transform:none}}
@@ -257,8 +257,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .field{margin-bottom:12px}
 .field label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:6px}
 .field input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(20,32,52,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:80;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(20,32,52,.92);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:400;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 单词战机（复习 / 测试） ============ */
+.jetwrap{position:fixed;inset:0;z-index:200;background:#05060d;display:none}
+.jetwrap.on{display:block}
+.jetwrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.jet-top{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 52px 0;text-align:center;pointer-events:none}
+.jet-q{font-size:12px;letter-spacing:2px;color:#7fa6d8;opacity:.9}
+.jet-w{font-size:32px;font-weight:800;color:#fff;line-height:1.15;margin-top:2px;word-break:break-word;
+  text-shadow:0 0 18px rgba(120,190,255,.85),0 0 42px rgba(60,120,255,.5)}
+.jet-hud{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0 18px;
+  display:flex;justify-content:space-between;font-size:13px;color:#9fc0e6;pointer-events:none}
+.jet-hp{letter-spacing:2px;font-size:15px}
+.jet-combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:38px;font-weight:900;
+  color:#ffd45e;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 0 24px rgba(255,180,40,.9)}
+.jet-quit{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;
+  border-radius:50%;border:1px solid rgba(120,170,230,.4);background:rgba(10,20,40,.65);
+  color:#cfe4ff;font-size:15px;line-height:1;z-index:2}
+.jet-rate{text-align:center;margin:6px 0 2px}
+.jet-rate b{display:block;font-size:44px;font-weight:900;line-height:1.1;color:#4a7fff;
+  text-shadow:0 0 26px rgba(74,127,255,.55)}
+.jet-rate span{font-size:13px;color:var(--dim)}
+.jet-wrong{max-height:34vh;overflow:auto;margin:10px 0 4px;border-top:1px solid rgba(0,0,0,.06)}
+.jet-wr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(0,0,0,.05);font-size:14px}
+.jet-wr b{color:#e0453a;font-weight:700}
+.jet-wr span{color:var(--dim);text-align:right;flex:1}
 </style>
 </head>
 <body>
@@ -429,6 +454,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
     <div class="empty" id="footInfo" style="margin-top:18px;text-align:center">人教版（2019）高中英语<br>断网也能用 · 不收集任何信息</div>
   </div>
 </section>
+
+<!-- ============ 单词战机（复习 / 测试）============ -->
+<div class="jetwrap" id="jetWrap">
+  <canvas id="jetCv"></canvas>
+  <div class="jet-top">
+    <div class="jet-q" id="jetQ">击落它</div>
+    <div class="jet-w" id="jetWord">—</div>
+  </div>
+  <div class="jet-hud"><div class="jet-hp" id="jetHp">❤❤❤❤❤</div><div id="jetSc">0</div></div>
+  <div class="jet-combo" id="jetCombo"></div>
+  <button class="jet-quit" id="jetQuit">✕</button>
+</div>
 
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div class="toast" id="toast"></div>
@@ -941,6 +978,7 @@ document.getElementById('recBack').addEventListener('click', function(){ go('pgH
 
 /* ============ 玩法 ============ */
 var GAMEDEF = [
+  {id:'jet',    name:'单词战机', desc:'边打边测，错的自动进错词本', icon:'🚀', bg:'rgba(74,127,255,.16)', fg:'#3b6fe0'},
   {id:'sprint', name:'极速冲刺', desc:'60 秒抢答，连对越多分越高', icon:'⚡', bg:'rgba(245,165,36,.14)', fg:'#e08c0b'},
   {id:'spell',  name:'拼写挑战', desc:'听发音看中文，把字母拼回去', icon:'✍️', bg:'rgba(59,124,246,.13)', fg:'#3b7cf6'},
   {id:'match',  name:'配对消除', desc:'中英配对，六对一轮', icon:'🧩', bg:'rgba(15,185,129,.13)', fg:'#0fb981'},
@@ -1089,6 +1127,7 @@ function askScope(gameId){
     else if (gameId === 'spell') gameSpell();
     else if (gameId === 'match') gameMatch();
     else if (gameId === 'listen') gameListen();
+    else if (gameId === 'jet') gameJet();
   };
 }
 function bumpBest(id, score){
@@ -1485,6 +1524,487 @@ document.getElementById('btnReset').addEventListener('click', function(){
     S.name = '同学'; flush(); go('pgHome'); renderHome();
   });
 })();
+
+/* ============ 单词战机（复习 / 测试）============
+   定位不是「好玩的小游戏」，是「复习 + 测试」：
+   · 词从哪来 —— 走已有的选范围（错词 / 今天到期 / 某单元 / 未掌握…）
+   · 打对打错 —— 直接写回 setAns()，更新艾宾浩斯曲线与错词本，跟背诵走的是一套数据
+   · 结算 —— 不止分数，而是正确率 + 错在这个清单，还能「只打错的」再测一轮
+   · 漏掉目标词 —— 算错（考的是那个词，不能蒙）
+   ==================================================== */
+var Jet = (function(){
+  var cv, ctx, W = 0, H = 0, DPR = 1, raf = 0, last = 0;
+  var S2 = null, queue = [], qi = 0, pool = [];
+
+  function el(id){ return document.getElementById(id); }
+
+  function resize(){
+    if (!cv) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    if (!W || !H) return;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  /* ---- 音效（Web Audio 合成，无素材）---- */
+  var AC = null;
+  function ac(){
+    if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ AC = null; } }
+    if (AC && AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(f1, f2, dur, type, vol){
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(f1, a.currentTime);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), a.currentTime + dur);
+    g.gain.setValueAtTime(vol || .06, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + dur + .02);
+  }
+  function noise(dur, vol, cut){
+    var a = ac(); if (!a) return;
+    var n = (a.sampleRate * dur) | 0, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = a.createBufferSource(); src.buffer = buf;
+    var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut || 1300;
+    var g = a.createGain(); g.gain.value = vol || .16;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  }
+
+  function toWord(x){ return { key: x.key, en: x.w, zh: x.mean }; }
+
+  /* 词库的 mean 是「建国；建立；创立」这种多义项长串，敌机上根本放不下。
+     显示只取第一个义项并去掉括号（保留原义用于错词清单）。 */
+  function shortZh(mean){
+    var s = String(mean == null ? '' : mean).split(/[；;]/)[0].trim();
+    s = s.replace(/[（(][^）)]*[）)]/g, '').trim();
+    if (!s) s = String(mean || '').slice(0, 6);
+    return s.length > 7 ? s.slice(0, 7) : s;
+  }
+
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){ var j = (Math.random() * (i + 1)) | 0; var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* ---- 出题：一题考一个词，三个干扰项从同一批词里出 ---- */
+  function newQ(){
+    if (qi >= queue.length){ end('done'); return; }
+    var q0 = queue[qi];
+    var target = { key: q0.key, en: q0.en, zh: q0.zh, short: shortZh(q0.zh) };
+    var opts = [target], guard = 0;
+    while (opts.length < 4 && guard++ < 400){
+      var src = pool.length >= 4 ? pool : (ALLW.length ? ALLW.map(toWord) : pool);
+      var raw = src[(Math.random() * src.length) | 0];
+      var r = { key: raw.key, en: raw.en, zh: raw.zh, short: shortZh(raw.zh) };
+      var dup = false;
+      for (var i = 0; i < opts.length; i++) if (opts[i].short === r.short) dup = true;
+      if (!dup && r.en !== target.en) opts.push(r);
+    }
+    shuffle(opts);
+
+    S2.target = target;
+    el('jetWord').textContent = target.en;
+    var n = opts.length, sp = 64 + Math.min(28, S2.done * 1.5);
+    S2.enemies = opts.map(function(w, i){
+      return {
+        x: 24 + (W - 48) * (i + 0.5) / n,
+        y: 106 + (i % 2) * 52 + Math.random() * 14,
+        zh: w.zh, short: w.short, en: w.en, isT: (w.en === target.en),
+        sp: sp + Math.random() * 8,
+        wobT: Math.random() * 6.28, wobA: 8 + Math.random() * 6,
+        dead: false
+      };
+    });
+  }
+
+  function killAll(){ for (var i = 0; i < S2.enemies.length; i++) S2.enemies[i].dead = true; }
+
+  /* ---- 答题 → 写回现有数据（艾宾浩斯 + 错词本）---- */
+  function record(w, ok){
+    if (!w) return;
+    setAns(w.key, ok);
+    save();
+    S2.results.push({ en: w.en, zh: w.zh, ok: ok });
+    if (ok){ S2.correct++; S2.combo++; if (S2.combo > S2.bestCombo) S2.bestCombo = S2.combo; }
+    else { S2.wrong++; S2.combo = 0; }
+    S2.done++;
+  }
+
+  function boom(x, y, color, n){
+    for (var i = 0; i < (n || 22); i++){
+      var a = Math.random() * 6.283, sp = 40 + Math.random() * 210;
+      S2.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: .4 + Math.random() * .5, max: .9, color: color, r: 1 + Math.random() * 2.3 });
+    }
+    S2.shake = Math.min(10, S2.shake + 5);
+  }
+
+  function showCombo(c){
+    if (c < 3) return;
+    var e = el('jetCombo');
+    e.textContent = c + ' 连击!';
+    e.style.opacity = '1';
+    clearTimeout(e._tm);
+    e._tm = setTimeout(function(){ e.style.opacity = '0'; }, 700);
+  }
+
+  /* ---- 更新 ---- */
+  function update(dt){
+    S2.t += dt;
+    for (var i = 0; i < S2.stars.length; i++){
+      var s = S2.stars[i];
+      s.y += s.sp * dt;
+      if (s.y > H){ s.y = -4; s.x = Math.random() * W; }
+    }
+    if (S2.over) { upParts(dt); return; }
+
+    S2.fireAt -= dt;
+    if (S2.fireAt <= 0){
+      S2.fireAt = 0.13;
+      S2.bullets.push({ x: S2.player.x, y: S2.player.y - 18, vy: -700 });
+      tone(880, 420, .04, 'square', .018);
+    }
+    for (var b = S2.bullets.length - 1; b >= 0; b--){
+      var bu = S2.bullets[b];
+      bu.y += bu.vy * dt;
+      if (bu.y < -20) S2.bullets.splice(b, 1);
+    }
+
+    for (var e = S2.enemies.length - 1; e >= 0; e--){
+      var en = S2.enemies[e];
+      if (en.dead) continue;
+      en.y += en.sp * dt;
+      en.wobT += dt * 2.2;
+      var bx = en.x + Math.sin(en.wobT) * en.wobA;
+
+      for (var k = S2.bullets.length - 1; k >= 0; k--){
+        var bb = S2.bullets[k];
+        if (Math.abs(bb.x - bx) < 30 && Math.abs(bb.y - en.y) < 22){
+          S2.bullets.splice(k, 1);
+          if (en.isT){
+            en.dead = true;
+            record(S2.target, true);
+            S2.score += 100 + S2.combo * 15;
+            boom(bx, en.y, '#5ef0a8', 26);
+            tone(660, 990, .1, 'sine', .09);
+            setTimeout(function(){ tone(990, 1320, .1, 'sine', .07); }, 70);
+            noise(.22, .14, 900);
+            showCombo(S2.combo);
+            killAll();
+            qi++;
+            S2.lockAt = S2.t + .42;
+          } else {
+            en.dead = true;
+            S2.combo = 0;
+            S2.score = Math.max(0, S2.score - 30);
+            S2.shake = Math.min(12, S2.shake + 7);
+            boom(bx, en.y, '#ff5b4d', 20);
+            tone(180, 90, .2, 'sawtooth', .09);
+            noise(.16, .1, 700);
+            /* 打中干扰项只扣分 + 震屏，不扣血 ——
+               这是「测试」不是「考手速」：手抖不该被记成答错，血只留给「漏掉目标词」 */
+          }
+          break;
+        }
+      }
+
+      if (!en.dead && en.y > H + 40){
+        en.dead = true;
+        if (en.isT){
+          record(S2.target, false);       /* 漏掉目标词 = 算错，测试不留情面 */
+          S2.hp--;
+          qi++;
+          boom(en.x, H - 6, '#ffb020', 14);
+          if (S2.hp <= 0){ end('dead'); return; }
+          killAll();
+          S2.lockAt = S2.t + .3;
+        }
+      }
+    }
+
+    var anyAlive = false;
+    for (var q = 0; q < S2.enemies.length; q++){ if (!S2.enemies[q].dead){ anyAlive = true; break; } }
+    if (!anyAlive && S2.lockAt && S2.t >= S2.lockAt && !S2.over){
+      S2.lockAt = 0;
+      S2.enemies = [];
+      newQ();
+    }
+
+    upParts(dt);
+
+    var hpTxt = '';
+    for (var h = 0; h < S2.maxHp; h++) hpTxt += (h < S2.hp ? '❤' : '·');
+    el('jetHp').textContent = hpTxt;
+    el('jetSc').textContent = '对 ' + S2.correct + ' · ' + Math.min(S2.done, queue.length) + '/' + queue.length +
+      ' · ' + S2.score + ' 分';
+    if (S2.shake > 0) S2.shake = Math.max(0, S2.shake - dt * 26);
+  }
+
+  function upParts(dt){
+    for (var i = S2.parts.length - 1; i >= 0; i--){
+      var p = S2.parts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= .96; p.vy *= .96;
+      p.life -= dt;
+      if (p.life <= 0) S2.parts.splice(i, 1);
+    }
+  }
+
+  /* ---- 绘制 ---- */
+  function draw(){
+    if (!ctx) return;
+    ctx.save();
+    if (S2.shake > .4) ctx.translate((Math.random() - .5) * S2.shake, (Math.random() - .5) * S2.shake);
+
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#070a18'); g.addColorStop(.55, '#040611'); g.addColorStop(1, '#02030a');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    for (var i = 0; i < S2.stars.length; i++){
+      var s = S2.stars[i];
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = i % 7 === 0 ? '#9fd0ff' : '#dceaff';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 顶部渐隐：敌机在标题区浮现，不跟大字挤 */
+    var mk = ctx.createLinearGradient(0, 0, 0, 200);
+    mk.addColorStop(0, 'rgba(5,6,13,1)');
+    mk.addColorStop(.68, 'rgba(5,6,13,.72)');
+    mk.addColorStop(1, 'rgba(5,6,13,0)');
+    ctx.fillStyle = mk; ctx.fillRect(-20, -20, W + 40, 200);
+
+    ctx.shadowBlur = 12; ctx.shadowColor = '#7fd8ff';
+    for (var b = 0; b < S2.bullets.length; b++){
+      var bu = S2.bullets[b];
+      var gg = ctx.createLinearGradient(0, bu.y - 16, 0, bu.y + 6);
+      gg.addColorStop(0, 'rgba(160,240,255,0)');
+      gg.addColorStop(1, '#bff4ff');
+      ctx.fillStyle = gg;
+      ctx.fillRect(bu.x - 1.8, bu.y - 16, 3.6, 22);
+    }
+    ctx.shadowBlur = 0;
+
+    for (var e = 0; e < S2.enemies.length; e++){
+      var en = S2.enemies[e];
+      if (en.dead) continue;
+      drawEnemy(en.x + Math.sin(en.wobT) * en.wobA, en.y, en.short || shortZh(en.zh));
+    }
+
+    if (!S2.over) drawShip(S2.player.x, S2.player.y);
+
+    for (var p = 0; p < S2.parts.length; p++){
+      var pt = S2.parts[p];
+      var a = Math.max(0, pt.life / pt.max);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pt.color;
+      ctx.shadowBlur = 10; ctx.shadowColor = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (.4 + a), 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function drawShip(x, y){
+    ctx.save();
+    ctx.translate(x, y);
+    var f = 10 + Math.sin(S2.t * 40) * 4;
+    var eg = ctx.createLinearGradient(0, 12, 0, 12 + f + 16);
+    eg.addColorStop(0, 'rgba(120,220,255,.95)');
+    eg.addColorStop(1, 'rgba(60,120,255,0)');
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.moveTo(-5, 12); ctx.lineTo(5, 12); ctx.lineTo(0, 12 + f + 14); ctx.closePath(); ctx.fill();
+
+    ctx.shadowBlur = 18; ctx.shadowColor = '#4aa8ff';
+    var bg = ctx.createLinearGradient(0, -20, 0, 14);
+    bg.addColorStop(0, '#eaf7ff'); bg.addColorStop(.55, '#7cc4ff'); bg.addColorStop(1, '#2b6fd8');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(0, -20); ctx.lineTo(11, 8); ctx.lineTo(4, 5);
+    ctx.lineTo(0, 13); ctx.lineTo(-4, 5); ctx.lineTo(-11, 8); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(180,240,255,.9)';
+    ctx.beginPath(); ctx.ellipse(0, -6, 3.2, 6, 0, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEnemy(x, y, text){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = Math.min(1, Math.max(.15, (y - 88) / 80));
+    ctx.shadowBlur = 16; ctx.shadowColor = 'rgba(150,110,255,.85)';
+    var eg = ctx.createLinearGradient(0, -22, 0, 22);
+    eg.addColorStop(0, 'rgba(118,78,215,.62)');
+    eg.addColorStop(1, 'rgba(52,28,120,.82)');
+    ctx.fillStyle = eg;
+    ctx.strokeStyle = 'rgba(186,156,255,.95)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    var R = 24;
+    for (var i = 0; i < 6; i++){
+      var a = 3.14159 / 6 + i * 3.14159 / 3;
+      var px = Math.cos(a) * R * 1.55, py = Math.sin(a) * R * 0.9;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,.85)';
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    /* 字多的缩小，字少的放大 —— 2 个字太孤单、7 个字会出框 */
+    var len = String(text).length;
+    var fs = len > 5 ? 14 : (len > 3 ? 16 : 19);
+    ctx.font = '700 ' + fs + 'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(text, 0, 1);
+    ctx.restore();
+  }
+
+  function loop(ts){
+    if (!last) last = ts;
+    var dt = Math.min(.05, (ts - last) / 1000);
+    last = ts;
+    try { update(dt); draw(); } catch (e) { if (window.console) console.error('[战机] 帧异常', e); }
+    if (S2 && !S2.over) raf = requestAnimationFrame(loop);
+  }
+
+  /* ---- 触摸：手指拖动飞船 ---- */
+  function moveTo(cx, cy){
+    if (!S2 || S2.over) return;
+    S2.player.x = Math.max(24, Math.min(W - 24, cx));
+    S2.player.y = Math.max(H * .45, Math.min(H - 46, cy));
+  }
+  function bind(){
+    if (!cv || cv._bound) return;
+    cv._bound = true;
+    cv.addEventListener('touchstart', function(e){ e.preventDefault(); ac(); moveTo(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    cv.addEventListener('touchmove', function(e){ e.preventDefault(); moveTo(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    cv.addEventListener('touchend', function(e){ e.preventDefault(); }, { passive: false });
+    var down = false;
+    cv.addEventListener('mousedown', function(e){ ac(); down = true; moveTo(e.clientX, e.clientY); });
+    cv.addEventListener('mousemove', function(e){ if (down) moveTo(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', function(){ down = false; });
+    el('jetQuit').addEventListener('click', function(){
+      if (!S2 || S2.over){ stop(); return; }
+      if (!confirm('退出这局？已经测过的成绩会自动保存')) return;
+      stop();
+    });
+  }
+
+  function makeStars(){
+    var a = [];
+    for (var i = 0; i < 90; i++){
+      var layer = i < 45 ? 0 : (i < 75 ? 1 : 2);
+      a.push({ x: Math.random() * W, y: Math.random() * H,
+        sp: 18 + layer * 34, r: .6 + layer * .7, a: .25 + layer * .28 });
+    }
+    return a;
+  }
+
+  /* ---- 开始 / 续打 / 结束 ---- */
+  function start(list){
+    if (!list || !list.length){ toast('这批词不够，至少 4 个'); return; }
+    pool = list.slice();
+    queue = shuffle(list.slice());
+    qi = 0;
+    S2 = { hp: 5, maxHp: 5, score: 0, combo: 0, bestCombo: 0, done: 0,
+           correct: 0, wrong: 0, results: [], enemies: [], bullets: [], parts: [],
+           stars: [], lockAt: 0, shake: 0, t: 0, fireAt: 0, over: false, target: null,
+           player: { x: 0, y: 0 } };
+    el('jetWrap').classList.add('on');
+    el('jetHp').textContent = '❤❤❤❤❤';
+    el('jetSc').textContent = '';
+    el('jetCombo').style.opacity = '0';
+    resize();
+    S2.player.x = W / 2; S2.player.y = H - 96;
+    S2.stars = makeStars();
+    newQ();
+    last = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function resume(){
+    if (!S2) return;
+    S2.over = false; S2.hp = 5;
+    S2.enemies = []; S2.bullets = []; S2.parts = []; S2.lockAt = 0;
+    el('jetWrap').classList.add('on');
+    el('jetHp').textContent = '❤❤❤❤❤';
+    resize();
+    S2.player.x = W / 2; S2.player.y = H - 96;
+    newQ();
+    last = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function stop(){
+    cancelAnimationFrame(raf); raf = 0;
+    S2 = null; queue = []; qi = 0; pool = [];
+    el('jetWrap').classList.remove('on');
+    closeGame();
+  }
+
+  function end(reason){
+    if (!S2 || S2.over) return;
+    S2.over = true;
+    cancelAnimationFrame(raf); raf = 0;
+    noise(.4, .2, 800);
+
+    var total = S2.results.length, right = S2.correct;
+    var leftN = queue.length - S2.done;
+    var rate = total ? Math.round(right * 100 / total) : 0;
+    var wrongs = S2.results.filter(function(r){ return !r.ok; });
+
+    var html = '<h2>' + (leftN > 0 ? '本 轮 结 束' : '全 部 测 完') + '</h2>';
+    html += '<div class="jet-rate"><b>' + rate + '%</b><span>测了 ' + total + ' 个词 · 对 ' + right +
+            ' · 错 ' + (total - right) + (leftN > 0 ? ' · 还有 ' + leftN + ' 个没测到' : '') + '</span></div>';
+
+    if (wrongs.length){
+      html += '<div class="sc-title">错在这几个（已进错词本，明天复习会带上）</div><div class="jet-wrong">';
+      wrongs.forEach(function(r){ html += '<div class="jet-wr"><b>' + esc(r.en) + '</b><span>' + esc(r.zh) + '</span></div>'; });
+      html += '</div>';
+    } else if (total){
+      html += '<p class="hint">全对 ✓ 这批词的下次复习时间已经按曲线往后推了</p>';
+    }
+
+    html += '<div class="sc-foot" style="margin-top:14px">';
+    if (wrongs.length) html += '<button class="mbtn" id="jetAgain">只打错的（' + wrongs.length + '）</button>';
+    if (leftN > 0) html += '<button class="mbtn ghost" id="jetRest">接着测剩下的（' + leftN + '）</button>';
+    html += '<button class="mbtn ghost" id="jetEnd">回玩法</button></div>';
+
+    var m = modal(html);
+    var a1 = m.querySelector('#jetAgain'), a2 = m.querySelector('#jetRest'), a3 = m.querySelector('#jetEnd');
+    if (a1) a1.onclick = function(){ closeModal(); start(wrongs.map(function(r){ return { key: r.key || '', en: r.en, zh: r.zh }; })); };
+    if (a2) a2.onclick = function(){ closeModal(); resume(); };
+    if (a3) a3.onclick = function(){ closeModal(); stop(); };
+  }
+
+  return {
+    start: start,
+    stop: stop,
+    _state: function(){ return S2; },   /* 自测/调试用：读内部状态。业务代码里别用 */
+    init: function(){
+      cv = document.getElementById('jetCv');
+      if (!cv) return;
+      ctx = cv.getContext('2d');
+      bind();
+      window.addEventListener('resize', function(){ if (S2 && !S2.over) resize(); });
+      window.addEventListener('orientationchange', function(){ setTimeout(function(){ if (S2 && !S2.over) resize(); }, 220); });
+    }
+  };
+})();
+Jet.init();
+
+/* 玩法入口：选完范围后由 askScope 的「开始」调到这里 */
+function gameJet(){
+  var list = (GP || []).map(function(w){ return { key: w.key, en: w.w, zh: w.mean }; });
+  Jet.start(list);
+}
 
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', function(){ if (document.hidden) flush(); });
