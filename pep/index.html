@@ -264,21 +264,60 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .jetwrap{position:fixed;inset:0;z-index:200;background:#05060d;display:none}
 .jetwrap.on{display:block}
 .jetwrap canvas{display:block;width:100%;height:100%;touch-action:none}
-.jet-top{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 52px 0;text-align:center;pointer-events:none}
-.jet-q{font-size:12px;letter-spacing:2px;color:#7fa6d8;opacity:.9}
-.jet-w{font-size:32px;font-weight:800;color:#fff;line-height:1.15;margin-top:2px;word-break:break-word;
-  text-shadow:0 0 18px rgba(120,190,255,.85),0 0 42px rgba(60,120,255,.5)}
-.jet-hud{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0 18px;
-  display:flex;justify-content:space-between;font-size:13px;color:#9fc0e6;pointer-events:none}
-.jet-hp{letter-spacing:2px;font-size:15px}
-.jet-combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:38px;font-weight:900;
-  color:#ffd45e;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 0 24px rgba(255,180,40,.9)}
-.jet-quit{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:36px;height:36px;
-  border-radius:50%;border:1px solid rgba(120,170,230,.32);background:rgba(10,20,40,.5);
-  color:#cfe4ff;font-size:15px;line-height:1;z-index:2;opacity:.5}
+
+/* 顶部：把题目装进一张「任务卡」，不再飘在星空里 */
+.jet-top{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 58px 0;
+  text-align:center;pointer-events:none;z-index:3}
+.jet-card{display:inline-block;max-width:100%;padding:9px 24px 13px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(18,32,58,.86),rgba(10,18,36,.78));
+  border:1px solid rgba(104,158,238,.3);
+  box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(150,200,255,.14);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.jet-q{font-size:11px;letter-spacing:3px;color:#7fa6d8;opacity:.85}
+.jet-w{font-size:33px;font-weight:800;color:#fff;line-height:1.15;margin-top:3px;word-break:break-word;
+  text-shadow:0 0 18px rgba(120,190,255,.9),0 0 44px rgba(60,120,255,.55)}
+
+/* 底部：血和进度做成一条面板，余光也能看见 */
+.jet-hud{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));
+  padding:0 16px;display:flex;justify-content:center;pointer-events:none;z-index:3}
+.jet-panel{display:flex;align-items:center;gap:18px;padding:12px 22px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(18,32,58,.9),rgba(10,18,36,.84));
+  border:1px solid rgba(104,158,238,.28);
+  box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(150,200,255,.12);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.jet-hp{display:flex;gap:7px;align-items:center}
+.jet-hp i{width:21px;height:21px;display:block;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ffb0a4,#e8402f 72%);
+  box-shadow:0 0 12px rgba(255,80,64,.8),inset 0 -2px 4px rgba(120,0,0,.4);
+  transition:transform .18s,background .18s,box-shadow .18s}
+.jet-hp i.off{background:rgba(120,145,180,.2);box-shadow:none;transform:scale(.82)}
+.jet-hp i.hit{animation:jetHit .45s ease-out}
+@keyframes jetHit{0%{transform:scale(1.6);box-shadow:0 0 24px rgba(255,255,255,.95)}100%{transform:scale(1)}}
+.jet-mid{border-left:1px solid rgba(120,160,220,.2);padding-left:16px;text-align:left}
+.jet-num{font-size:25px;font-weight:800;color:#eaf4ff;line-height:1.1;font-variant-numeric:tabular-nums}
+.jet-prog{font-size:12.5px;color:#8fb0d8;margin-top:2px;letter-spacing:.5px}
+
+/* 反馈飘字：撞对/撞错都从画面中央弹出来 */
+.jet-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.jet-pop{position:absolute;left:50%;font-weight:900;white-space:nowrap;
+  transform:translate(-50%,0);animation:jetPop .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes jetPop{
+  0%{opacity:0;transform:translate(-50%,14px) scale(.6)}
+  18%{opacity:1;transform:translate(-50%,-4px) scale(1.18)}
+  32%{transform:translate(-50%,-8px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-72px) scale(.96)}
+}
+.jet-combo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:40px;font-weight:900;
+  color:#ffd45e;opacity:0;transition:opacity .25s;pointer-events:none;
+  text-shadow:0 0 26px rgba(255,180,40,.95),0 3px 0 rgba(120,60,0,.35)}
+.jet-quit{position:absolute;left:12px;top:calc(11px + env(safe-area-inset-top));width:36px;height:36px;
+  border-radius:50%;border:1px solid rgba(120,170,230,.32);background:rgba(10,20,40,.55);
+  color:#cfe4ff;font-size:15px;line-height:1;z-index:5;opacity:.55}
 .jet-quit:active{opacity:1}
+
+/* 结算面板 */
 .jet-rate{text-align:center;margin:6px 0 2px}
-.jet-rate b{display:block;font-size:44px;font-weight:900;line-height:1.1;color:#4a7fff;
+.jet-rate b{display:block;font-size:46px;font-weight:900;line-height:1.1;color:#4a7fff;
   text-shadow:0 0 26px rgba(74,127,255,.55)}
 .jet-rate span{font-size:13px;color:var(--dim)}
 .jet-wrong{max-height:34vh;overflow:auto;margin:10px 0 4px;border-top:1px solid rgba(0,0,0,.06)}
@@ -460,10 +499,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <div class="jetwrap" id="jetWrap">
   <canvas id="jetCv"></canvas>
   <div class="jet-top">
-    <div class="jet-q" id="jetQ">撞上去</div>
-    <div class="jet-w" id="jetWord">—</div>
+    <div class="jet-card">
+      <div class="jet-q" id="jetQ">撞上去</div>
+      <div class="jet-w" id="jetWord">—</div>
+    </div>
   </div>
-  <div class="jet-hud"><div class="jet-hp" id="jetHp">❤❤❤❤❤</div><div id="jetSc">0</div></div>
+  <div class="jet-hud">
+    <div class="jet-panel">
+      <div class="jet-hp" id="jetHp"></div>
+      <div class="jet-mid">
+        <div class="jet-num" id="jetSc">0</div>
+        <div class="jet-prog" id="jetProg">0 / 0</div>
+      </div>
+    </div>
+  </div>
+  <div class="jet-fx" id="jetFx"></div>
   <div class="jet-combo" id="jetCombo"></div>
   <button class="jet-quit" id="jetQuit">✕</button>
 </div>
@@ -1696,6 +1746,36 @@ var Jet = (function(){
     e._tm = setTimeout(function(){ e.style.opacity = '0'; }, 700);
   }
 
+  /* 画面中央的飘字：撞对的收益、撞错的代价，都用余光看得见 */
+  function pop(text, color, size, top){
+    var d = document.createElement('div');
+    d.className = 'jet-pop';
+    d.textContent = text;
+    d.style.top = (top || 44) + '%';
+    d.style.color = color;
+    d.style.fontSize = (size || 32) + 'px';
+    d.style.textShadow = '0 0 22px ' + color + ', 0 3px 0 rgba(0,0,0,.4)';
+    d.style.marginLeft = ((Math.random() - .5) * 34).toFixed(0) + 'px';
+    el('jetFx').appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 950);
+  }
+
+  /* 血做成实心心形，掉一格变灰 —— 余光扫一眼就知道还剩几条 */
+  function initHp(){
+    var box = el('jetHp');
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < (S2 ? S2.maxHp : 5); i++) box.appendChild(document.createElement('i'));
+  }
+  function syncHp(){
+    var box = el('jetHp');
+    if (!box) return;
+    for (var h = 0; h < S2.maxHp; h++){
+      var it = box.children[h];
+      if (it) it.className = (h < S2.hp ? '' : 'off');
+    }
+  }
+
   /* ---- 更新 ---- */
   function update(dt){
     S2.t += dt;
@@ -1725,6 +1805,11 @@ var Jet = (function(){
           setTimeout(function(){ tone(880, 1240, .11, 'sine', .08); }, 70);
           noise(.26, .17, 900);
           showCombo(S2.combo);
+          pop('+' + (100 + S2.combo * 15), '#6ef2a8', 36, 40);
+          if (S2.combo >= 2){
+            var cc = S2.combo;
+            setTimeout(function(){ pop('×' + cc + ' 连击', '#ffd45e', 24, 47); }, 90);
+          }
         } else {
           S2.hp--;
           S2.combo = 0;
@@ -1735,6 +1820,7 @@ var Jet = (function(){
           boom(bx, en.y, '#ff5b4d', 24);
           tone(150, 70, .25, 'sawtooth', .1);
           noise(.2, .12, 700);
+          pop('−1 ❤', '#ff6b5e', 40, 42);
           if (S2.hp <= 0){ end('dead'); return; }
         }
         break;
@@ -1771,11 +1857,9 @@ var Jet = (function(){
 
     upParts(dt);
 
-    var hpTxt = '';
-    for (var h = 0; h < S2.maxHp; h++) hpTxt += (h < S2.hp ? '❤' : '·');
-    el('jetHp').textContent = hpTxt;
-    el('jetSc').textContent = '对 ' + S2.correct + ' · ' + Math.min(S2.done, queue.length) + '/' + queue.length +
-      ' · ' + S2.score + ' 分';
+    syncHp();
+    el('jetSc').textContent = S2.score;
+    el('jetProg').textContent = '对 ' + S2.correct + ' · ' + Math.min(S2.done, queue.length) + '/' + queue.length;
     if (S2.shake > 0) S2.shake = Math.max(0, S2.shake - dt * 26);
     if (S2.flash > 0) S2.flash = Math.max(0, S2.flash - dt * 1.7);
   }
@@ -1808,6 +1892,14 @@ var Jet = (function(){
     }
     ctx.globalAlpha = 1;
 
+    /* 缓慢下移的网格，给深空一点纵深感 */
+    ctx.strokeStyle = 'rgba(70,130,220,.055)';
+    ctx.lineWidth = 1;
+    var goff = (S2.t * 26) % 60;
+    for (var gy = goff - 60; gy < H; gy += 60){
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
     /* 顶部渐隐：敌机在标题区浮现，不跟大字挤 */
     var mk = ctx.createLinearGradient(0, 0, 0, 200);
     mk.addColorStop(0, 'rgba(5,6,13,1)');
@@ -1832,6 +1924,12 @@ var Jet = (function(){
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (.4 + a), 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+
+    /* 暗角：四角压暗，视线自然收到中间 */
+    var vg = ctx.createRadialGradient(W / 2, H * .46, Math.min(W, H) * .34, W / 2, H * .5, Math.max(W, H) * .8);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,.58)');
+    ctx.fillStyle = vg; ctx.fillRect(-20, -20, W + 40, H + 40);
 
     /* 打错时的红屏（惩罚要看得见） */
     if (S2.flash > 0){
@@ -1883,6 +1981,15 @@ var Jet = (function(){
       i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    /* 左上角高光，让六边形看着像块「实体」而不是一块色 */
+    ctx.shadowBlur = 0;
+    var hl = ctx.createRadialGradient(-7, -9, 1, -5, -7, 30);
+    hl.addColorStop(0, 'rgba(232,220,255,.62)');
+    hl.addColorStop(1, 'rgba(232,220,255,0)');
+    ctx.fillStyle = hl;
+    ctx.beginPath(); ctx.ellipse(-4, -5, 26, 15, -.32, 0, 6.283); ctx.fill();
+
     ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,.85)';
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1947,7 +2054,7 @@ var Jet = (function(){
            cur: null, nextSpawn: 0, qiDone: false, endAt: 0,
            player: { x: 0, y: 0 } };
     el('jetWrap').classList.add('on');
-    el('jetHp').textContent = '❤❤❤❤❤';
+    initHp();
     el('jetSc').textContent = '';
     el('jetCombo').style.opacity = '0';
     resize();
@@ -1966,7 +2073,7 @@ var Jet = (function(){
     S2.enemies = []; S2.parts = [];
     S2.nextSpawn = 0; S2.cur = null;
     el('jetWrap').classList.add('on');
-    el('jetHp').textContent = '❤❤❤❤❤';
+    initHp();
     resize();
     S2.player.x = W / 2; S2.player.y = H - 96;
     ensureTarget();
