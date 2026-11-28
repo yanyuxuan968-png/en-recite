@@ -1707,8 +1707,8 @@ var Jet = (function(){
 
     S2.fireAt -= dt;
     if (S2.fireAt <= 0){
-      S2.fireAt = 0.13;
-      S2.bullets.push({ x: S2.player.x, y: S2.player.y - 18, vy: -700 });
+      S2.fireAt = 0.26;                    /* 射速放慢：原来 0.13 秒一发，同屏快 10 发，糊成一条线 */
+      S2.bullets.push({ x: S2.player.x, y: S2.player.y - 18, vy: -800 });
       tone(880, 420, .04, 'square', .018);
     }
     for (var b = S2.bullets.length - 1; b >= 0; b--){
@@ -1829,11 +1829,11 @@ var Jet = (function(){
     ctx.shadowBlur = 12; ctx.shadowColor = '#7fd8ff';
     for (var b = 0; b < S2.bullets.length; b++){
       var bu = S2.bullets[b];
-      var gg = ctx.createLinearGradient(0, bu.y - 16, 0, bu.y + 6);
+      var gg = ctx.createLinearGradient(0, bu.y - 20, 0, bu.y + 6);
       gg.addColorStop(0, 'rgba(160,240,255,0)');
       gg.addColorStop(1, '#bff4ff');
       ctx.fillStyle = gg;
-      ctx.fillRect(bu.x - 1.8, bu.y - 16, 3.6, 22);
+      ctx.fillRect(bu.x - 2.2, bu.y - 20, 4.4, 27);
     }
     ctx.shadowBlur = 0;
 
