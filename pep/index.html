@@ -273,9 +273,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .jet-hp{letter-spacing:2px;font-size:15px}
 .jet-combo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:38px;font-weight:900;
   color:#ffd45e;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 0 24px rgba(255,180,40,.9)}
-.jet-quit{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;
-  border-radius:50%;border:1px solid rgba(120,170,230,.4);background:rgba(10,20,40,.65);
-  color:#cfe4ff;font-size:15px;line-height:1;z-index:2}
+.jet-quit{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:36px;height:36px;
+  border-radius:50%;border:1px solid rgba(120,170,230,.32);background:rgba(10,20,40,.5);
+  color:#cfe4ff;font-size:15px;line-height:1;z-index:2;opacity:.5}
+.jet-quit:active{opacity:1}
 .jet-rate{text-align:center;margin:6px 0 2px}
 .jet-rate b{display:block;font-size:44px;font-weight:900;line-height:1.1;color:#4a7fff;
   text-shadow:0 0 26px rgba(74,127,255,.55)}
@@ -459,7 +460,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <div class="jetwrap" id="jetWrap">
   <canvas id="jetCv"></canvas>
   <div class="jet-top">
-    <div class="jet-q" id="jetQ">击落它</div>
+    <div class="jet-q" id="jetQ">撞上去</div>
     <div class="jet-w" id="jetWord">—</div>
   </div>
   <div class="jet-hud"><div class="jet-hp" id="jetHp">❤❤❤❤❤</div><div id="jetSc">0</div></div>
@@ -1705,16 +1706,39 @@ var Jet = (function(){
     }
     if (S2.over) { upParts(dt); return; }
 
-    S2.fireAt -= dt;
-    if (S2.fireAt <= 0){
-      S2.fireAt = 0.26;                    /* 射速放慢：原来 0.13 秒一发，同屏快 10 发，糊成一条线 */
-      S2.bullets.push({ x: S2.player.x, y: S2.player.y - 18, vy: -800 });
-      tone(880, 420, .04, 'square', .018);
-    }
-    for (var b = S2.bullets.length - 1; b >= 0; b--){
-      var bu = S2.bullets[b];
-      bu.y += bu.vy * dt;
-      if (bu.y < -20) S2.bullets.splice(b, 1);
+    /* ===== 碰撞式玩法（boss 2026-11-28 定：不要子弹，飞机直接撞）===== */
+    if (S2.t >= (S2.invul || 0)){
+      for (var e = S2.enemies.length - 1; e >= 0; e--){
+        var en = S2.enemies[e];
+        if (en.dead) continue;
+        if (S2.t - en.born < .45) continue;              /* 刚刷出来那 0.45 秒不撞 */
+        var bx = en.x + Math.sin(en.wobT) * en.wobA;
+        var nx = (bx - S2.player.x) / 40, ny = (en.y - S2.player.y) / 28;
+        if (nx * nx + ny * ny >= 1) continue;            /* 椭圆判定：贴着机身才算撞上 */
+
+        en.dead = true;
+        if (en.isT){
+          record(S2.cur, true);
+          S2.score += 100 + S2.combo * 15;
+          boom(bx, en.y, '#5ef0a8', 30);
+          tone(560, 880, .1, 'sine', .1);
+          setTimeout(function(){ tone(880, 1240, .11, 'sine', .08); }, 70);
+          noise(.26, .17, 900);
+          showCombo(S2.combo);
+        } else {
+          S2.hp--;
+          S2.combo = 0;
+          S2.score = Math.max(0, S2.score - 30);
+          S2.shake = Math.min(15, S2.shake + 11);
+          S2.flash = .4;
+          S2.invul = S2.t + .75;                         /* 撞错后短暂无敌，别一穿就连续挨罚 */
+          boom(bx, en.y, '#ff5b4d', 24);
+          tone(150, 70, .25, 'sawtooth', .1);
+          noise(.2, .12, 700);
+          if (S2.hp <= 0){ end('dead'); return; }
+        }
+        break;
+      }
     }
 
     for (var e = S2.enemies.length - 1; e >= 0; e--){
@@ -1723,41 +1747,6 @@ var Jet = (function(){
       en.y += en.sp * dt;
       en.wobT += dt * 2.2;
       var bx = en.x + Math.sin(en.wobT) * en.wobA;
-
-      /* 新出生 0.45 秒内不参与命中判定 —— 断掉「刚刷出来就被在飞的子弹打掉」 */
-      var invincible = (S2.t - en.born) < .45;
-
-      if (!invincible){
-        for (var k = S2.bullets.length - 1; k >= 0; k--){
-          var bb = S2.bullets[k];
-          if (Math.abs(bb.x - bx) < 30 && Math.abs(bb.y - en.y) < 22){
-            S2.bullets.splice(k, 1);
-            if (en.isT){
-              en.dead = true;
-              record(S2.cur, true);
-              S2.score += 100 + S2.combo * 15;
-              boom(bx, en.y, '#5ef0a8', 26);
-              tone(660, 990, .1, 'sine', .09);
-              setTimeout(function(){ tone(990, 1320, .1, 'sine', .07); }, 70);
-              noise(.22, .14, 900);
-              showCombo(S2.combo);
-              /* 不清场：nextTick 由 ensureTarget 换下一题，场上的干扰项继续留着 */
-            } else {
-              en.dead = true;
-              S2.hp--;                       /* 打错扣血（boss 2026-11-28 定：没惩罚就没意思） */
-              S2.combo = 0;
-              S2.score = Math.max(0, S2.score - 30);
-              S2.shake = Math.min(14, S2.shake + 9);
-              S2.flash = .38;                /* 红屏一下，惩罚要看得见 */
-              boom(bx, en.y, '#ff5b4d', 20);
-              tone(180, 90, .2, 'sawtooth', .09);
-              noise(.16, .1, 700);
-              if (S2.hp <= 0){ end('dead'); return; }
-            }
-            break;
-          }
-        }
-      }
 
       if (!en.dead && en.y > H + 40){
         en.dead = true;
@@ -1825,17 +1814,6 @@ var Jet = (function(){
     mk.addColorStop(.68, 'rgba(5,6,13,.72)');
     mk.addColorStop(1, 'rgba(5,6,13,0)');
     ctx.fillStyle = mk; ctx.fillRect(-20, -20, W + 40, 200);
-
-    ctx.shadowBlur = 12; ctx.shadowColor = '#7fd8ff';
-    for (var b = 0; b < S2.bullets.length; b++){
-      var bu = S2.bullets[b];
-      var gg = ctx.createLinearGradient(0, bu.y - 20, 0, bu.y + 6);
-      gg.addColorStop(0, 'rgba(160,240,255,0)');
-      gg.addColorStop(1, '#bff4ff');
-      ctx.fillStyle = gg;
-      ctx.fillRect(bu.x - 2.2, bu.y - 20, 4.4, 27);
-    }
-    ctx.shadowBlur = 0;
 
     for (var e = 0; e < S2.enemies.length; e++){
       var en = S2.enemies[e];
@@ -1928,7 +1906,7 @@ var Jet = (function(){
   function moveTo(cx, cy){
     if (!S2 || S2.over) return;
     S2.player.x = Math.max(24, Math.min(W - 24, cx));
-    S2.player.y = Math.max(H * .45, Math.min(H - 46, cy));
+    S2.player.y = Math.max(104, Math.min(H - 40, cy));   /* 能飞到屏幕上半部分，否则撞不到上面的敌机 */
   }
   function bind(){
     if (!cv || cv._bound) return;
@@ -1964,8 +1942,8 @@ var Jet = (function(){
     queue = shuffle(list.slice());
     qi = 0;
     S2 = { hp: 5, maxHp: 5, score: 0, combo: 0, bestCombo: 0, done: 0,
-           correct: 0, wrong: 0, results: [], enemies: [], bullets: [], parts: [],
-           stars: [], shake: 0, flash: 0, t: 0, fireAt: 0, over: false,
+           correct: 0, wrong: 0, results: [], enemies: [], parts: [],
+           stars: [], shake: 0, flash: 0, t: 0, over: false, invul: 0,
            cur: null, nextSpawn: 0, qiDone: false, endAt: 0,
            player: { x: 0, y: 0 } };
     el('jetWrap').classList.add('on');
@@ -1985,7 +1963,7 @@ var Jet = (function(){
   function resume(){
     if (!S2) return;
     S2.over = false; S2.hp = 5;
-    S2.enemies = []; S2.bullets = []; S2.parts = [];
+    S2.enemies = []; S2.parts = [];
     S2.nextSpawn = 0; S2.cur = null;
     el('jetWrap').classList.add('on');
     el('jetHp').textContent = '❤❤❤❤❤';
