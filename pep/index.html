@@ -1700,14 +1700,15 @@ var Jet = (function(){
             S2.lockAt = S2.t + .42;
           } else {
             en.dead = true;
+            S2.hp--;                       /* 打错扣血（boss 2026-11-28 定：没惩罚就没意思） */
             S2.combo = 0;
             S2.score = Math.max(0, S2.score - 30);
-            S2.shake = Math.min(12, S2.shake + 7);
+            S2.shake = Math.min(14, S2.shake + 9);
+            S2.flash = .38;                /* 红屏一下，惩罚要看得见 */
             boom(bx, en.y, '#ff5b4d', 20);
             tone(180, 90, .2, 'sawtooth', .09);
             noise(.16, .1, 700);
-            /* 打中干扰项只扣分 + 震屏，不扣血 ——
-               这是「测试」不是「考手速」：手抖不该被记成答错，血只留给「漏掉目标词」 */
+            if (S2.hp <= 0){ end('dead'); return; }
           }
           break;
         }
@@ -1743,6 +1744,7 @@ var Jet = (function(){
     el('jetSc').textContent = '对 ' + S2.correct + ' · ' + Math.min(S2.done, queue.length) + '/' + queue.length +
       ' · ' + S2.score + ' 分';
     if (S2.shake > 0) S2.shake = Math.max(0, S2.shake - dt * 26);
+    if (S2.flash > 0) S2.flash = Math.max(0, S2.flash - dt * 1.7);
   }
 
   function upParts(dt){
@@ -1808,6 +1810,12 @@ var Jet = (function(){
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (.4 + a), 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+
+    /* 打错时的红屏（惩罚要看得见） */
+    if (S2.flash > 0){
+      ctx.fillStyle = 'rgba(255,58,48,' + (S2.flash * .32).toFixed(3) + ')';
+      ctx.fillRect(-30, -30, W + 60, H + 60);
+    }
     ctx.restore();
   }
 
@@ -1913,7 +1921,7 @@ var Jet = (function(){
     qi = 0;
     S2 = { hp: 5, maxHp: 5, score: 0, combo: 0, bestCombo: 0, done: 0,
            correct: 0, wrong: 0, results: [], enemies: [], bullets: [], parts: [],
-           stars: [], lockAt: 0, shake: 0, t: 0, fireAt: 0, over: false, target: null,
+           stars: [], lockAt: 0, shake: 0, flash: 0, t: 0, fireAt: 0, over: false, target: null,
            player: { x: 0, y: 0 } };
     el('jetWrap').classList.add('on');
     el('jetHp').textContent = '❤❤❤❤❤';
@@ -1963,6 +1971,7 @@ var Jet = (function(){
     var html = '<h2>' + (leftN > 0 ? '本 轮 结 束' : '全 部 测 完') + '</h2>';
     html += '<div class="jet-rate"><b>' + rate + '%</b><span>测了 ' + total + ' 个词 · 对 ' + right +
             ' · 错 ' + (total - right) + (leftN > 0 ? ' · 还有 ' + leftN + ' 个没测到' : '') + '</span></div>';
+    if (reason === 'dead') html += '<p class="hint">血被打空了 —— 打错敌机也会掉血，看清楚再打。</p>';
 
     if (wrongs.length){
       html += '<div class="sc-title">错在这几个（已进错词本，明天复习会带上）</div><div class="jet-wrong">';
