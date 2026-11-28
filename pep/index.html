@@ -1591,38 +1591,80 @@ var Jet = (function(){
     return a;
   }
 
-  /* ---- 出题：一题考一个词，三个干扰项从同一批词里出 ---- */
-  function newQ(){
-    if (qi >= queue.length){ end('done'); return; }
-    var q0 = queue[qi];
-    var target = { key: q0.key, en: q0.en, zh: q0.zh, short: shortZh(q0.zh) };
-    var opts = [target], guard = 0;
-    while (opts.length < 4 && guard++ < 400){
-      var src = pool.length >= 4 ? pool : (ALLW.length ? ALLW.map(toWord) : pool);
-      var raw = src[(Math.random() * src.length) | 0];
-      var r = { key: raw.key, en: raw.en, zh: raw.zh, short: shortZh(raw.zh) };
-      var dup = false;
-      for (var i = 0; i < opts.length; i++) if (opts[i].short === r.short) dup = true;
-      if (!dup && r.en !== target.en) opts.push(r);
-    }
-    shuffle(opts);
-
-    S2.target = target;
-    el('jetWord').textContent = target.en;
-    var n = opts.length, sp = 64 + Math.min(28, S2.done * 1.5);
-    S2.enemies = opts.map(function(w, i){
-      return {
-        x: 24 + (W - 48) * (i + 0.5) / n,
-        y: 106 + (i % 2) * 52 + Math.random() * 14,
-        zh: w.zh, short: w.short, en: w.en, isT: (w.en === target.en),
-        sp: sp + Math.random() * 8,
-        wobT: Math.random() * 6.28, wobA: 8 + Math.random() * 6,
-        dead: false
-      };
-    });
+  /* ---- 出题：不再一次刷四架 ----
+     boss 2026-11-28 反馈：四个四个分组出，刷新出来的正好撞上上一题还在飞的子弹，玩家没看清就掉血 →
+     改成「增量出现」：
+       · 敌机一架一架从上方落下，干扰项自动补，场上最多 5 架
+       · 顶部单词：先看场上有没有释义对得上的敌机 —— 有就直接把它征用成目标；
+         没有就新刷一架带正确答案的（这就是「也可以新增」）
+       · 新刷出的敌机有 0.45 秒无敌，子弹穿过不算命中，彻底断掉「刷新即误伤」
+   */
+  function aliveCount(){
+    var c = 0;
+    for (var i = 0; i < S2.enemies.length; i++) if (!S2.enemies[i].dead) c++;
+    return c;
   }
-
-  function killAll(){ for (var i = 0; i < S2.enemies.length; i++) S2.enemies[i].dead = true; }
+  function findSame(short){
+    for (var i = 0; i < S2.enemies.length; i++){
+      var e = S2.enemies[i];
+      if (!e.dead && e.short === short) return e;
+    }
+    return null;
+  }
+  function spawn(w, isT){
+    var x = 34 + (W - 68) * Math.random();
+    for (var t = 0; t < 14; t++){
+      var ok = true;
+      for (var i = 0; i < S2.enemies.length; i++){
+        var e = S2.enemies[i];
+        if (!e.dead && e.y < 200 && Math.abs(e.x - x) < 66){ ok = false; break; }
+      }
+      if (ok) break;
+      x = 34 + (W - 68) * Math.random();
+    }
+    var en = {
+      x: x, y: -48,
+      zh: w.zh, short: shortZh(w.zh), en: w.en || '',
+      isT: !!isT,
+      sp: 86 + Math.random() * 34 + Math.min(26, S2.done * 1.1),
+      wobT: Math.random() * 6.28, wobA: 7 + Math.random() * 5,
+      born: S2.t,
+      dead: false
+    };
+    S2.enemies.push(en);
+    return en;
+  }
+  function ensureTarget(){
+    for (var i = 0; i < S2.enemies.length; i++){
+      if (S2.enemies[i].isT && !S2.enemies[i].dead) return;      /* 场上已有目标在飞，不动 */
+    }
+    if (qi >= queue.length){                                     /* 词考完了 */
+      if (!S2.qiDone){ S2.qiDone = true; S2.endAt = S2.t + 1.3; }
+      if (S2.t >= S2.endAt) end('done');
+      return;
+    }
+    var w = queue[qi++];
+    var s = shortZh(w.zh);
+    var hit = findSame(s);
+    if (hit){ hit.isT = true; hit.en = w.en; }                    /* 屏幕上已经有这个释义，直接征用 */
+    else { spawn(w, true); }                                      /* 没有就新增一架 */
+    S2.cur = { key: w.key, en: w.en, zh: w.zh, short: s };
+    el('jetWord').textContent = w.en;
+  }
+  function ensureDistractors(){
+    if (aliveCount() >= 5) return;
+    if (S2.t < (S2.nextSpawn || 0)) return;
+    S2.nextSpawn = S2.t + .8 + Math.random() * .55;
+    var src = pool.length >= 4 ? pool : (ALLW.length ? ALLW.map(toWord) : pool);
+    for (var t = 0; t < 24; t++){
+      var w = src[(Math.random() * src.length) | 0];
+      var s = shortZh(w.zh);
+      if (S2.cur && S2.cur.short === s) continue;
+      if (findSame(s)) continue;
+      spawn(w, false);
+      return;
+    }
+  }
 
   /* ---- 答题 → 写回现有数据（艾宾浩斯 + 错词本）---- */
   function record(w, ok){
@@ -1682,59 +1724,61 @@ var Jet = (function(){
       en.wobT += dt * 2.2;
       var bx = en.x + Math.sin(en.wobT) * en.wobA;
 
-      for (var k = S2.bullets.length - 1; k >= 0; k--){
-        var bb = S2.bullets[k];
-        if (Math.abs(bb.x - bx) < 30 && Math.abs(bb.y - en.y) < 22){
-          S2.bullets.splice(k, 1);
-          if (en.isT){
-            en.dead = true;
-            record(S2.target, true);
-            S2.score += 100 + S2.combo * 15;
-            boom(bx, en.y, '#5ef0a8', 26);
-            tone(660, 990, .1, 'sine', .09);
-            setTimeout(function(){ tone(990, 1320, .1, 'sine', .07); }, 70);
-            noise(.22, .14, 900);
-            showCombo(S2.combo);
-            killAll();
-            qi++;
-            S2.lockAt = S2.t + .42;
-          } else {
-            en.dead = true;
-            S2.hp--;                       /* 打错扣血（boss 2026-11-28 定：没惩罚就没意思） */
-            S2.combo = 0;
-            S2.score = Math.max(0, S2.score - 30);
-            S2.shake = Math.min(14, S2.shake + 9);
-            S2.flash = .38;                /* 红屏一下，惩罚要看得见 */
-            boom(bx, en.y, '#ff5b4d', 20);
-            tone(180, 90, .2, 'sawtooth', .09);
-            noise(.16, .1, 700);
-            if (S2.hp <= 0){ end('dead'); return; }
+      /* 新出生 0.45 秒内不参与命中判定 —— 断掉「刚刷出来就被在飞的子弹打掉」 */
+      var invincible = (S2.t - en.born) < .45;
+
+      if (!invincible){
+        for (var k = S2.bullets.length - 1; k >= 0; k--){
+          var bb = S2.bullets[k];
+          if (Math.abs(bb.x - bx) < 30 && Math.abs(bb.y - en.y) < 22){
+            S2.bullets.splice(k, 1);
+            if (en.isT){
+              en.dead = true;
+              record(S2.cur, true);
+              S2.score += 100 + S2.combo * 15;
+              boom(bx, en.y, '#5ef0a8', 26);
+              tone(660, 990, .1, 'sine', .09);
+              setTimeout(function(){ tone(990, 1320, .1, 'sine', .07); }, 70);
+              noise(.22, .14, 900);
+              showCombo(S2.combo);
+              /* 不清场：nextTick 由 ensureTarget 换下一题，场上的干扰项继续留着 */
+            } else {
+              en.dead = true;
+              S2.hp--;                       /* 打错扣血（boss 2026-11-28 定：没惩罚就没意思） */
+              S2.combo = 0;
+              S2.score = Math.max(0, S2.score - 30);
+              S2.shake = Math.min(14, S2.shake + 9);
+              S2.flash = .38;                /* 红屏一下，惩罚要看得见 */
+              boom(bx, en.y, '#ff5b4d', 20);
+              tone(180, 90, .2, 'sawtooth', .09);
+              noise(.16, .1, 700);
+              if (S2.hp <= 0){ end('dead'); return; }
+            }
+            break;
           }
-          break;
         }
       }
 
       if (!en.dead && en.y > H + 40){
         en.dead = true;
         if (en.isT){
-          record(S2.target, false);       /* 漏掉目标词 = 算错，测试不留情面 */
+          record(S2.cur, false);             /* 漏掉目标词 = 算错，测试不留情面 */
           S2.hp--;
-          qi++;
           boom(en.x, H - 6, '#ffb020', 14);
+          S2.flash = .22;
           if (S2.hp <= 0){ end('dead'); return; }
-          killAll();
-          S2.lockAt = S2.t + .3;
         }
       }
     }
 
-    var anyAlive = false;
-    for (var q = 0; q < S2.enemies.length; q++){ if (!S2.enemies[q].dead){ anyAlive = true; break; } }
-    if (!anyAlive && S2.lockAt && S2.t >= S2.lockAt && !S2.over){
-      S2.lockAt = 0;
-      S2.enemies = [];
-      newQ();
+    /* 清掉飞出去的、已经死透的 */
+    for (var d = S2.enemies.length - 1; d >= 0; d--){
+      if (S2.enemies[d].dead || S2.enemies[d].y > H + 120) S2.enemies.splice(d, 1);
     }
+
+    /* 增量：补干扰项 + 换题 */
+    ensureTarget();
+    ensureDistractors();
 
     upParts(dt);
 
@@ -1921,7 +1965,8 @@ var Jet = (function(){
     qi = 0;
     S2 = { hp: 5, maxHp: 5, score: 0, combo: 0, bestCombo: 0, done: 0,
            correct: 0, wrong: 0, results: [], enemies: [], bullets: [], parts: [],
-           stars: [], lockAt: 0, shake: 0, flash: 0, t: 0, fireAt: 0, over: false, target: null,
+           stars: [], shake: 0, flash: 0, t: 0, fireAt: 0, over: false,
+           cur: null, nextSpawn: 0, qiDone: false, endAt: 0,
            player: { x: 0, y: 0 } };
     el('jetWrap').classList.add('on');
     el('jetHp').textContent = '❤❤❤❤❤';
@@ -1930,7 +1975,8 @@ var Jet = (function(){
     resize();
     S2.player.x = W / 2; S2.player.y = H - 96;
     S2.stars = makeStars();
-    newQ();
+    ensureTarget();          /* 第一题：先摆一个正确的下来，干扰项随后陆续到 */
+    ensureDistractors();
     last = 0;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
@@ -1939,12 +1985,14 @@ var Jet = (function(){
   function resume(){
     if (!S2) return;
     S2.over = false; S2.hp = 5;
-    S2.enemies = []; S2.bullets = []; S2.parts = []; S2.lockAt = 0;
+    S2.enemies = []; S2.bullets = []; S2.parts = [];
+    S2.nextSpawn = 0; S2.cur = null;
     el('jetWrap').classList.add('on');
     el('jetHp').textContent = '❤❤❤❤❤';
     resize();
     S2.player.x = W / 2; S2.player.y = H - 96;
-    newQ();
+    ensureTarget();
+    ensureDistractors();
     last = 0;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
