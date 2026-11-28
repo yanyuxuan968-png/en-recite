@@ -1592,8 +1592,10 @@ var Jet = (function(){
   function resize(){
     if (!cv) return;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = cv.clientWidth; H = cv.clientHeight;
-    if (!W || !H) return;
+    /* 刚 display:block 那一瞬 clientWidth 可能还是 0（尤其大屏 inset 布局），必须兜底，
+       否则 W/H=0 会让飞船初始位置变成 (0,-96)，永远撞不到东西 */
+    W = cv.clientWidth || cv.offsetWidth || window.innerWidth || 360;
+    H = cv.clientHeight || cv.offsetHeight || window.innerHeight || 640;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
@@ -2015,6 +2017,13 @@ var Jet = (function(){
     S2.player.x = Math.max(24, Math.min(W - 24, cx));
     S2.player.y = Math.max(104, Math.min(H - 40, cy));   /* 能飞到屏幕上半部分，否则撞不到上面的敌机 */
   }
+  /* 脚本可能先于覆盖层 DOM 执行（大屏版 HTML 就插在 script 之后），
+     所以每次开局前都确保 canvas 拿到、事件绑好，否则尺寸为 0、飞船出现在屏幕外 */
+  function ensureDom(){
+    if (!cv){ cv = document.getElementById('jetCv'); if (cv) ctx = cv.getContext('2d'); }
+    bind();
+  }
+
   function bind(){
     if (!cv || cv._bound) return;
     cv._bound = true;
@@ -2053,11 +2062,13 @@ var Jet = (function(){
            stars: [], shake: 0, flash: 0, t: 0, over: false, invul: 0,
            cur: null, nextSpawn: 0, qiDone: false, endAt: 0,
            player: { x: 0, y: 0 } };
+    ensureDom();
     el('jetWrap').classList.add('on');
     initHp();
     el('jetSc').textContent = '';
     el('jetCombo').style.opacity = '0';
     resize();
+    setTimeout(resize, 80);            /* 布局稳定后再量一次，保险 */
     S2.player.x = W / 2; S2.player.y = H - 96;
     S2.stars = makeStars();
     ensureTarget();          /* 第一题：先摆一个正确的下来，干扰项随后陆续到 */
@@ -2072,9 +2083,11 @@ var Jet = (function(){
     S2.over = false; S2.hp = 5;
     S2.enemies = []; S2.parts = [];
     S2.nextSpawn = 0; S2.cur = null;
+    ensureDom();
     el('jetWrap').classList.add('on');
     initHp();
     resize();
+    setTimeout(resize, 80);            /* 布局稳定后再量一次，保险 */
     S2.player.x = W / 2; S2.player.y = H - 96;
     ensureTarget();
     ensureDistractors();
