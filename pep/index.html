@@ -2133,6 +2133,13 @@ var Jet = (function(){
     html += '<button class="mbtn ghost" id="jetEnd">回玩法</button></div>';
 
     var m = modal(html);
+    /* 兜底：万一弹层因层级/异常没显示出来，至少退出战机并给个提示，不能让人对着静止画面干等 */
+    setTimeout(function(){
+      if (!document.querySelector('.overlay.show, .ov.show')){
+        el('jetWrap').classList.remove('on');
+        try { toast('本轮结束 · 成绩已记录'); } catch (e) {}
+      }
+    }, 350);
     var a1 = m.querySelector('#jetAgain'), a2 = m.querySelector('#jetRest'), a3 = m.querySelector('#jetEnd');
     if (a1) a1.onclick = function(){ closeModal(); start(wrongs.map(function(r){ return { key: r.key || '', en: r.en, zh: r.zh }; })); };
     if (a2) a2.onclick = function(){ closeModal(); resume(); };
@@ -2142,7 +2149,8 @@ var Jet = (function(){
   return {
     start: start,
     stop: stop,
-    _state: function(){ return S2; },   /* 自测/调试用：读内部状态。业务代码里别用 */
+    _state: function(){ return S2; },              /* 自测/调试用：读内部状态。业务代码里别用 */
+    _forceEnd: function(r){ if (S2 && !S2.over) end(r || 'dead'); },  /* 自测用：直接触发结算 */
     init: function(){
       cv = document.getElementById('jetCv');
       if (!cv) return;
