@@ -1,7 +1,7 @@
-/* Service Worker · pep-rec-v9
+/* Service Worker · pep-rec-v10
    策略：静态内容全缓存，页面「缓存优先 + 后台更新」——断网秒开，联网时静默换新版。
    改内容：cacheVer 加 1 再推，手机上会自动换新。 */
-const CACHE = 'pep-rec-v9';
+const CACHE = 'pep-rec-v10';
 const PREFIX = 'pep-rec-';
 const SCOPE = self.registration.scope;
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];

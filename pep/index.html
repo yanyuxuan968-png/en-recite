@@ -324,6 +324,69 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .jet-wr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(0,0,0,.05);font-size:14px}
 .jet-wr b{color:#e0453a;font-weight:700}
 .jet-wr span{color:var(--dim);text-align:right;flex:1}
+
+/* ============ 打地鼠（Word Whack） ============ */
+.whk{position:fixed;inset:0;z-index:200;display:none;
+  background:radial-gradient(120% 80% at 50% 0%,#15233f 0%,#0a1220 45%,#05080f 100%)}
+.whk.on{display:flex;flex-direction:column}
+.whk-top{padding:calc(12px + env(safe-area-inset-top)) 58px 0;text-align:center;flex:0 0 auto}
+.whk-card{display:inline-block;max-width:100%;padding:9px 24px 12px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(24,40,72,.9),rgba(12,22,42,.82));
+  border:1px solid rgba(120,175,255,.3);
+  box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,205,255,.14);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.whk-q{font-size:11px;letter-spacing:3px;color:#8fb4e0;opacity:.9}
+.whk-w{font-size:33px;font-weight:800;color:#fff;line-height:1.15;margin-top:3px;word-break:break-word;
+  text-shadow:0 0 18px rgba(120,190,255,.9),0 0 44px rgba(60,120,255,.5)}
+.whk-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;padding:18px 16px;min-height:0;align-content:space-evenly}
+.whk-cell{position:relative;border:0;padding:0 0 16px;border-radius:18px;background:transparent;
+  aspect-ratio:1;width:100%;max-width:122px;justify-self:center;
+  display:flex;align-items:flex-end;justify-content:center;overflow:visible;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* 洞口 */
+.whk-cell::before{content:'';position:absolute;left:50%;bottom:6%;transform:translateX(-50%);
+  width:84%;height:34%;border-radius:50%;z-index:1;
+  background:radial-gradient(ellipse at 50% 40%,rgba(12,20,38,.98),rgba(6,10,20,.72));
+  box-shadow:inset 0 7px 16px rgba(0,0,0,.8),0 1px 0 rgba(120,170,230,.16)}
+/* 地鼠（词） */
+.whk-cell span{position:relative;z-index:2;display:block;padding:10px 12px;border-radius:14px;
+  font-size:17px;font-weight:800;color:#fff;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(96,72,190,.95),rgba(58,38,130,.95));
+  border:1px solid rgba(190,165,255,.6);
+  box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px rgba(140,110,255,.5);
+  transform:translateY(62%) scale(.62);opacity:0;
+  transition:transform .14s cubic-bezier(.2,1.5,.4,1),opacity .14s}
+.whk-cell.on span{transform:translateY(0) scale(1);opacity:1}
+.whk-cell.hit span{transform:translateY(-40%) scale(1.14);opacity:0;transition:all .2s}
+.whk-cell.bad span{background:linear-gradient(180deg,rgba(200,60,50,.95),rgba(130,26,20,.95));
+  border-color:rgba(255,150,140,.7)}
+.whk-cell.empty::before{opacity:.55}
+.whk-hud{flex:0 0 auto;padding:0 16px calc(12px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center}
+.whk-panel{display:flex;align-items:center;gap:18px;padding:11px 20px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(24,40,72,.9),rgba(12,22,42,.86));
+  border:1px solid rgba(120,175,255,.26);
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.whk-hp{display:flex;gap:7px;align-items:center}
+.whk-hp i{width:18px;height:18px;display:block;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ffb0a4,#e8402f 72%);
+  box-shadow:0 0 12px rgba(255,80,64,.8);transition:.18s}
+.whk-hp i.off{background:rgba(120,145,180,.2);box-shadow:none;transform:scale(.82)}
+.whk-mid{border-left:1px solid rgba(120,160,220,.2);padding-left:16px;text-align:left}
+.whk-num{font-size:24px;font-weight:800;color:#eaf4ff;line-height:1.1;font-variant-numeric:tabular-nums}
+.whk-sub{font-size:11.5px;color:#8fb0d8;margin-top:2px}
+.whk-time{border-left:1px solid rgba(120,160,220,.2);padding-left:16px;
+  font-size:26px;font-weight:900;color:#ffd45e;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 16px rgba(255,190,60,.6);min-width:52px;text-align:center}
+.whk-time.low{color:#ff6b5e;text-shadow:0 0 18px rgba(255,80,60,.8)}
+.whk-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.whk-pop{position:absolute;left:50%;font-weight:900;white-space:nowrap;
+  animation:jetPop .9s cubic-bezier(.2,.7,.3,1) forwards}
+.whk-quit{position:absolute;left:12px;top:calc(11px + env(safe-area-inset-top));width:36px;height:36px;
+  border-radius:50%;border:1px solid rgba(120,170,230,.32);background:rgba(10,20,40,.55);
+  color:#cfe4ff;font-size:15px;line-height:1;z-index:5;opacity:.55}
+.whk-quit:active{opacity:1}
 </style>
 </head>
 <body>
@@ -516,6 +579,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   <div class="jet-fx" id="jetFx"></div>
   <div class="jet-combo" id="jetCombo"></div>
   <button class="jet-quit" id="jetQuit">✕</button>
+</div>
+
+<!-- ============ 打地鼠 ============ -->
+<div class="whk" id="whkWrap">
+  <div class="whk-top">
+    <div class="whk-card">
+      <div class="whk-q">拍它</div>
+      <div class="whk-w" id="whkWord">—</div>
+    </div>
+  </div>
+  <div class="whk-grid" id="whkGrid"></div>
+  <div class="whk-hud">
+    <div class="whk-panel">
+      <div class="whk-hp" id="whkHp"></div>
+      <div class="whk-mid">
+        <div class="whk-num" id="whkScore">0</div>
+        <div class="whk-sub" id="whkSub">击中 0 · 剩 60 秒</div>
+      </div>
+      <div class="whk-time" id="whkTime">60</div>
+    </div>
+  </div>
+  <div class="whk-fx" id="whkFx"></div>
+  <button class="whk-quit" id="whkQuit">✕</button>
 </div>
 
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
@@ -1030,6 +1116,7 @@ document.getElementById('recBack').addEventListener('click', function(){ go('pgH
 /* ============ 玩法 ============ */
 var GAMEDEF = [
   {id:'jet',    name:'单词战机', desc:'边打边测，错的自动进错词本', icon:'🚀', bg:'rgba(74,127,255,.16)', fg:'#3b6fe0'},
+  {id:'whack',  name:'打地鼠', desc:'60 秒抢拍，拍错扣血', icon:'🔨', bg:'rgba(255,150,60,.16)', fg:'#e08a20'},
   {id:'sprint', name:'极速冲刺', desc:'60 秒抢答，连对越多分越高', icon:'⚡', bg:'rgba(245,165,36,.14)', fg:'#e08c0b'},
   {id:'spell',  name:'拼写挑战', desc:'听发音看中文，把字母拼回去', icon:'✍️', bg:'rgba(59,124,246,.13)', fg:'#3b7cf6'},
   {id:'match',  name:'配对消除', desc:'中英配对，六对一轮', icon:'🧩', bg:'rgba(15,185,129,.13)', fg:'#0fb981'},
@@ -1179,6 +1266,7 @@ function askScope(gameId){
     else if (gameId === 'match') gameMatch();
     else if (gameId === 'listen') gameListen();
     else if (gameId === 'jet') gameJet();
+    else if (gameId === 'whack') gameWhack();
   };
 }
 function bumpBest(id, score){
@@ -2167,6 +2255,329 @@ Jet.init();
 function gameJet(){
   var list = (GP || []).map(function(w){ return { key: w.key, en: w.w, zh: w.mean }; });
   Jet.start(list);
+}
+
+/* ============ 打地鼠（Word Whack）· 复习 / 测试 ============
+   定位跟战机一致：词走已有的选范围，答对答错直接写回艾宾浩斯 + 错词本。
+   差别在节奏——战机紧张，打地鼠轻快，课间 30 秒能来一局。
+   · 顶部给英文，九宫格里冒中文释义
+   · 拍对 +100（连击加成）；拍错扣血 1；目标自己缩回去算「漏了」，不扣血但记错
+   ============================================================ */
+var Whack = (function(){
+  var W2 = null, pool = [], grid = null, cells = [], timer = null, tick = null;
+  var SPAWN_MS = 640, MAXLIVE = 4;
+
+  function el(id){ return document.getElementById(id); }
+  function shortZh(m){
+    var s = String(m == null ? '' : m).split(/[；;]/)[0].trim();
+    s = s.replace(/[（(][^）)]*[）)]/g, '').trim();
+    if (!s) s = String(m || '').slice(0, 6);
+    return s.length > 7 ? s.slice(0, 7) : s;
+  }
+  function toW(x){ return { key: x.key, en: x.w, zh: x.mean, short: shortZh(x.mean) }; }
+  function rnd(a){ return a[(Math.random() * a.length) | 0]; }
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = (Math.random() * (i + 1)) | 0; var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---- 音效 ---- */
+  var AC = null;
+  function ac(){
+    if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e){ AC = null; } }
+    if (AC && AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(f1, f2, dur, type, vol){
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, a.currentTime);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), a.currentTime + dur);
+    g.gain.setValueAtTime(vol || .07, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + dur + .02);
+  }
+  function noise(dur, vol, cut){
+    var a = ac(); if (!a) return;
+    var n = (a.sampleRate * dur) | 0, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = a.createBufferSource(); src.buffer = buf;
+    var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut || 1200;
+    var g = a.createGain(); g.gain.value = vol || .16;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  }
+
+  function pop(text, color, size, top){
+    var fx = el('whkFx'); if (!fx) return;
+    var d = document.createElement('div');
+    d.className = 'whk-pop';
+    d.textContent = text;
+    d.style.top = (top || 42) + '%';
+    d.style.color = color;
+    d.style.fontSize = (size || 32) + 'px';
+    d.style.textShadow = '0 0 22px ' + color + ', 0 3px 0 rgba(0,0,0,.4)';
+    d.style.marginLeft = ((Math.random() - .5) * 40).toFixed(0) + 'px';
+    fx.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 950);
+  }
+
+  function initHp(){
+    var b = el('whkHp'); if (!b) return;
+    b.innerHTML = '';
+    for (var i = 0; i < (W2 ? W2.maxHp : 3); i++) b.appendChild(document.createElement('i'));
+  }
+  function syncHp(){
+    var b = el('whkHp'); if (!b || !W2) return;
+    for (var i = 0; i < W2.maxHp; i++){
+      var it = b.children[i];
+      if (it) it.className = i < W2.hp ? '' : 'off';
+    }
+  }
+
+  function buildGrid(){
+    grid = el('whkGrid');
+    if (!grid || grid.children.length) return;
+    for (var i = 0; i < 9; i++){
+      var c = document.createElement('button');
+      c.className = 'whk-cell';
+      c.setAttribute('data-i', i);
+      c.innerHTML = '<span></span>';
+      grid.appendChild(c);
+    }
+    cells = Array.prototype.slice.call(grid.children);
+    grid.addEventListener('click', onCell);
+  }
+
+  function liveCount(){ var n = 0; for (var k in W2.cellsOn) if (W2.cellsOn[k]) n++; return n; }
+
+  function record(w, ok){
+    if (!w) return;
+    setAns(w.key, ok);
+    save();
+    W2.results.push({ en: w.en, zh: w.zh, ok: ok });
+    if (ok) W2.correct++; else W2.wrong++;
+    W2.done++;
+  }
+
+  function spawnOne(forceW, life){
+    if (!W2 || W2.over) return null;
+    if (liveCount() >= MAXLIVE && !forceW) return null;
+    var free = [];
+    for (var i = 0; i < 9; i++) if (!W2.cellsOn[i]) free.push(i);
+    if (!free.length) return null;
+    var idx = free[(Math.random() * free.length) | 0];
+    var w = forceW;
+    if (!w){
+      for (var t = 0; t < 24; t++){
+        var cand = toW(rnd(pool));
+        var dup = false;
+        for (var k in W2.cellsOn){ var o = W2.cellsOn[k]; if (o && o.w.short === cand.short) dup = true; }
+        if (W2.cur && cand.short === W2.cur.short) dup = true;
+        if (!dup){ w = cand; break; }
+      }
+      if (!w) return null;
+    }
+    var cell = cells[idx];
+    cell.querySelector('span').textContent = w.short;
+    cell.className = 'whk-cell on';
+    var obj = { w: w, t: setTimeout(function(){ retract(idx); }, life || (1350 + Math.random() * 800)) };
+    W2.cellsOn[idx] = obj;
+    return obj;
+  }
+
+  function retract(idx){
+    var o = W2.cellsOn[idx];
+    if (!o || !W2) return;
+    clearTimeout(o.t);
+    delete W2.cellsOn[idx];
+    var cell = cells[idx];
+    cell.className = 'whk-cell';
+    (function(c){ setTimeout(function(){ if (c && !c.classList.contains('on')) c.querySelector('span').textContent = ''; }, 170); })(cell);
+    /* 目标自己缩回去了 = 没拍到。
+       不记错也不扣血 —— 可能只是没看清，判「不会」太冤；真正判错的是「拍错了别的」。
+       只换题，正确率也只统计真正拍过的词。 */
+    if (!W2.over && W2.cur && o.w.short === W2.cur.short){
+      W2.combo = 0;
+      pop('漏了', '#ffb020', 26, 38);
+      nextTarget();
+      updateHud();
+    }
+  }
+
+  function nextTarget(){
+    if (!W2 || W2.over || !pool.length) return;
+    W2.cur = toW(rnd(pool));
+    el('whkWord').textContent = W2.cur.en;
+    setTimeout(ensureTargetOnBoard, 140);
+  }
+
+  function ensureTargetOnBoard(){
+    if (!W2 || W2.over || !W2.cur) return;
+    for (var k in W2.cellsOn){
+      var o = W2.cellsOn[k];
+      if (o && o.w.short === W2.cur.short) return;
+    }
+    spawnOne(W2.cur, 2800);   /* 目标给的时间长一点，别让人没机会拍 */
+  }
+
+  function onCell(e){
+    if (!W2 || W2.over) return;
+    var cell = e.target.closest ? e.target.closest('.whk-cell') : null;
+    if (!cell) return;
+    var idx = +cell.getAttribute('data-i');
+    var o = W2.cellsOn[idx];
+    if (!o) return;
+    ac();
+
+    if (W2.cur && o.w.short === W2.cur.short){
+      /* 拍中 */
+      clearTimeout(o.t);
+      delete W2.cellsOn[idx];
+      W2.hits++; W2.combo++;
+      if (W2.combo > W2.bestCombo) W2.bestCombo = W2.combo;
+      var gain = 100 + W2.combo * 10;
+      W2.score += gain;
+      record(W2.cur, true);
+      cell.classList.add('hit');
+      (function(c){ setTimeout(function(){ c.className = 'whk-cell'; c.querySelector('span').textContent = ''; }, 220); })(cell);
+      tone(700, 1050, .1, 'sine', .085);
+      if (W2.combo >= 3) setTimeout(function(){ tone(1050, 1400, .09, 'sine', .06); }, 70);
+      pop('+' + gain, '#6ef2a8', 34, 36);
+      if (W2.combo >= 3) pop('×' + W2.combo + ' 连拍', '#ffd45e', 22, 43);
+      nextTarget();
+    } else {
+      /* 拍错 */
+      W2.hp--;
+      W2.combo = 0;
+      W2.score = Math.max(0, W2.score - 30);
+      record(W2.cur, false);        /* 认成这个错的了 → 当前词算答错 */
+      cell.classList.add('bad');
+      (function(c){ setTimeout(function(){ if (W2 && !W2.over) c.className = 'whk-cell on'; }, 210); })(cell);
+      tone(150, 70, .2, 'sawtooth', .095);
+      noise(.16, .1, 700);
+      pop('−1 ❤', '#ff6b5e', 38, 40);
+      syncHp();
+      if (W2.hp <= 0){ end('dead'); return; }
+      nextTarget();
+    }
+    updateHud();
+  }
+
+  function updateHud(){
+    if (!W2) return;
+    el('whkScore').textContent = W2.score;
+    el('whkSub').textContent = '击中 ' + W2.hits + ' · 剩 ' + W2.time + ' 秒';
+  }
+
+  function tickSec(){
+    if (!W2 || W2.over) return;
+    W2.time--;
+    el('whkTime').textContent = W2.time;
+    if (W2.time <= 10) el('whkTime').classList.add('low');
+    updateHud();
+    if (W2.time <= 0) end('time');
+  }
+
+  function bumpBestScore(score){
+    try {
+      if (!S.games) S.games = {};
+      if (!S.games.whack) S.games.whack = { best: 0, plays: 0 };
+      S.games.whack.plays++;
+      if (score > S.games.whack.best) S.games.whack.best = score;
+      save();
+    } catch (e) {}
+  }
+
+  function end(reason){
+    if (!W2 || W2.over) return;
+    W2.over = true;
+    clearInterval(timer); timer = null;
+    clearInterval(tick); tick = null;
+    for (var k in W2.cellsOn){ if (W2.cellsOn[k]) clearTimeout(W2.cellsOn[k].t); }
+    W2.cellsOn = {};
+    cells.forEach(function(c){ if (c){ c.className = 'whk-cell'; var s = c.querySelector('span'); if (s) s.textContent = ''; } });
+    noise(.4, .2, 800);
+    bumpBestScore(W2.score);
+
+    var total = W2.results.length, right = W2.correct;
+    var rate = total ? Math.round(right * 100 / total) : 0;
+    var wrongs = W2.results.filter(function(r){ return !r.ok; });
+
+    var html = '<h2>' + (reason === 'time' ? '时 间 到' : '血 被 拍 空 了') + '</h2>';
+    html += '<div class="jet-rate"><b>' + rate + '%</b><span>拍了 ' + total + ' 个词 · 对 ' + right +
+            ' · 错 ' + (total - right) + (W2.hits ? ' · 连拍最高 ' + W2.bestCombo : '') + '</span></div>';
+    if (wrongs.length){
+      html += '<div class="sc-title">没拍对的（已进错词本）</div><div class="jet-wrong">';
+      wrongs.forEach(function(r){ html += '<div class="jet-wr"><b>' + esc(r.en) + '</b><span>' + esc(r.zh) + '</span></div>'; });
+      html += '</div>';
+    } else if (total){
+      html += '<p class="hint">一个都没错 ✓ 这批词的下次复习时间按曲线往后推了</p>';
+    }
+    html += '<div class="sc-foot" style="margin-top:14px">';
+    if (wrongs.length) html += '<button class="mbtn" id="whkAgain">再来一局</button>';
+    html += '<button class="mbtn ghost" id="whkEnd">回玩法</button></div>';
+
+    var m = modal(html);
+    setTimeout(function(){
+      if (!document.querySelector('.ov.show, .overlay.show')){
+        el('whkWrap').classList.remove('on');
+        try { toast('本轮结束 · 成绩已记录'); } catch (e) {}
+      }
+    }, 350);
+    var a1 = m.querySelector('#whkAgain'), a2 = m.querySelector('#whkEnd');
+    if (a1) a1.onclick = function(){ closeModal(); start(pool.slice()); };
+    if (a2) a2.onclick = function(){ closeModal(); stop(); };
+  }
+
+  function reset(list){
+    W2 = { hp: 3, maxHp: 3, score: 0, combo: 0, bestCombo: 0,
+           hits: 0, done: 0, correct: 0, wrong: 0, results: [],
+           time: 60, over: false, cur: null, cellsOn: {} };
+    pool = list.slice();
+    cells.forEach(function(c){ if (c){ c.className = 'whk-cell'; var s = c.querySelector('span'); if (s) s.textContent = ''; } });
+    el('whkWord').textContent = '—';
+    el('whkScore').textContent = '0';
+    el('whkTime').textContent = '60';
+    el('whkTime').className = 'whk-time';
+    el('whkSub').textContent = '击中 0 · 剩 60 秒';
+    initHp(); syncHp();
+  }
+
+  function start(list){
+    if (!list || list.length < 4){ toast('这批词不够，至少 4 个'); return; }
+    buildGrid();
+    el('whkWrap').classList.add('on');
+    reset(list);
+    nextTarget();
+    clearInterval(timer); clearInterval(tick);
+    timer = setInterval(function(){ if (W2 && !W2.over) spawnOne(null); }, SPAWN_MS);
+    tick = setInterval(tickSec, 1000);
+    ac();
+    /* 开局先摆三只，别让人等 */
+    spawnOne(null); spawnOne(null);
+  }
+
+  function stop(){
+    clearInterval(timer); timer = null;
+    clearInterval(tick); tick = null;
+    if (W2 && W2.cellsOn){ for (var k in W2.cellsOn) if (W2.cellsOn[k]) clearTimeout(W2.cellsOn[k].t); }
+    W2 = null; pool = [];
+    var w = el('whkWrap'); if (w) w.classList.remove('on');
+    closeGame();
+  }
+
+  return {
+    start: start,
+    stop: stop,
+    _state: function(){ return W2; },
+    _forceEnd: function(r){ if (W2 && !W2.over) end(r || 'time'); }
+  };
+})();
+
+/* 玩法入口 */
+function gameWhack(){
+  var list = (GP || []).map(function(w){ return { key: w.key, en: w.w, zh: w.mean }; });
+  var mapped = (GP || []).map(function(w){ return w; });
+  Whack.start(mapped);
 }
 
 window.addEventListener('pagehide', flush);
