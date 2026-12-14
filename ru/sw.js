@@ -1,7 +1,7 @@
-/* Service Worker · ru-rec-v1
+/* Service Worker · ru-rec-v2
    策略：静态内容全缓存，页面「缓存优先 + 后台更新」——断网秒开，联网时静默换新版。
    改内容：CACHE_VER 加 1 再推。 */
-const CACHE = 'ru-rec-v1';
+const CACHE = 'ru-rec-v2';
 const PREFIX = 'ru-rec-';
 const SCOPE = self.registration.scope;
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
